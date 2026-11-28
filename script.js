@@ -2154,29 +2154,33 @@ function activateDiscussionMessages(itemId) {
 
 async function sendDiscussionMessage() {
   if (bowDiscussionSendBusy) return;
+
   const input = $("bowDiscussionInput");
   const body = String(input?.value ?? bowDiscussionDraft).trim();
-  if (!body || !discussionId || !currentUser || String(discussionId) !== String(bowDiscussionMessageItemId)) return;
+
+  if (
+    !body ||
+    !discussionId ||
+    !currentUser ||
+    String(discussionId) !== String(bowDiscussionMessageItemId)
+  ) {
+    return;
+  }
+
   if (body.length > 1000) {
     notify(waitText("messageSendError"));
     return;
   }
-  void supabaseClient.functions
-  .invoke("send-push", {
-    body: {
-      event: "new_message",
-      itemId: data.item_id,
-      messageId: data.id
-    }
-  })
-  .then(({ error }) => {
-    if (error) console.warn("留言通知发送失败：", error);
-  });
+
   bowDiscussionSendBusy = true;
   const sendButton = $("bowDiscussionSend");
   if (sendButton) sendButton.disabled = true;
+
   try {
-    if (!await ensureCloudConnection()) throw new Error("Cloud connection unavailable.");
+    if (!await ensureCloudConnection()) {
+      throw new Error("Cloud connection unavailable.");
+    }
+
     const { data, error } = await supabaseClient
       .from("bow_item_messages")
       .insert({
@@ -2186,37 +2190,54 @@ async function sendDiscussionMessage() {
       })
       .select("id,item_id,sender_id,body,created_at")
       .single();
+
     if (error) throw error;
+
+    void supabaseClient.functions
+      .invoke("send-push", {
+        body: {
+          event: "new_message",
+          itemId: data.item_id,
+          messageId: data.id
+        }
+      })
+      .then(({ error }) => {
+        if (error) console.warn("留言通知发送失败：", error);
+      }).catch(error => console.warn("留言通知发送失败：", error));
+
     bowDiscussionDraft = "";
     addDiscussionMessage(data);
     renderWaitModal();
   } catch (error) {
     console.error("Could not send discussion message:", error);
     const detail = String(error?.message || "").slice(0, 180);
-    notify(detail ? `${waitText("messageSendError")} (${detail})` : waitText("messageSendError"));
+    notify(
+      detail
+        ? `${waitText("messageSendError")} (${detail})`
+        : waitText("messageSendError")
+    );
   } finally {
     bowDiscussionSendBusy = false;
     const inputAfterSend = $("bowDiscussionInput");
     const button = $("bowDiscussionSend");
     const voiceButton = document.querySelector("[data-discussion-voice]");
-    const canCompose = Boolean(currentUser) && Boolean(discussionId) && !bowDiscussionSendBusy;
+    const canCompose =
+      Boolean(currentUser) && Boolean(discussionId) && !bowDiscussionSendBusy;
+
     if (inputAfterSend) inputAfterSend.disabled = !canCompose;
     if (button) button.disabled = !canCompose;
-    if (voiceButton) voiceButton.disabled = !canCompose || bowDiscussionVoiceBusy;
+    if (voiceButton) {
+      voiceButton.disabled = !canCompose || bowDiscussionVoiceBusy;
+    }
   }
 }
-
 async function toggleDiscussionAudio(button) {
-  const messageId = button?.dataset.discussionPlay;
-  const audio = [...document.querySelectorAll("audio[data-discussion-audio]")]
-    .find((element) => element.dataset.discussionAudio === messageId);
+  const audio = button.closest(".bow-disc-voice-player")?.querySelector("audio[data-discussion-audio]");
   if (!audio) return;
-
   if (!audio.paused) {
     audio.pause();
     return;
   }
-
   document.querySelectorAll("audio[data-discussion-audio]").forEach((otherAudio) => {
     if (otherAudio !== audio) otherAudio.pause();
   });
@@ -2343,7 +2364,7 @@ async function uploadDiscussionVoice(blob, durationMs, itemId) {
   })
   .then(({ error }) => {
     if (error) console.warn("语音留言通知发送失败：", error);
-  });
+  }).catch(error => console.warn("语音留言通知发送失败：", error));
     uploadedPath = "";
     const savedMessage = { ...data, voice_url_loading: true };
     addDiscussionMessage(savedMessage);
@@ -3428,7 +3449,7 @@ void supabaseClient.functions
   })
   .then(({ error }) => {
     if (error) console.warn("物品通知发送失败：", error);
-  });
+  }).catch(error => console.warn("物品通知发送失败：", error));
     itemSaved = true;
 
     const form = getUploadForm();
