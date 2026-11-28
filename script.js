@@ -2161,6 +2161,17 @@ async function sendDiscussionMessage() {
     notify(waitText("messageSendError"));
     return;
   }
+  void supabaseClient.functions
+  .invoke("send-push", {
+    body: {
+      event: "new_message",
+      itemId: data.item_id,
+      messageId: data.id
+    }
+  })
+  .then(({ error }) => {
+    if (error) console.warn("留言通知发送失败：", error);
+  });
   bowDiscussionSendBusy = true;
   const sendButton = $("bowDiscussionSend");
   if (sendButton) sendButton.disabled = true;
@@ -2322,6 +2333,17 @@ async function uploadDiscussionVoice(blob, durationMs, itemId) {
     if (error) throw error;
     // The object is now referenced by a saved database row; never delete it if
     // later UI rendering or playback-link creation fails.
+    void supabaseClient.functions
+  .invoke("send-push", {
+    body: {
+      event: "new_message",
+      itemId: data.item_id,
+      messageId: data.id
+    }
+  })
+  .then(({ error }) => {
+    if (error) console.warn("语音留言通知发送失败：", error);
+  });
     uploadedPath = "";
     const savedMessage = { ...data, voice_url_loading: true };
     addDiscussionMessage(savedMessage);
@@ -3397,7 +3419,16 @@ async function saveNewFind(event) {
     if (!savedItem) {
       throw new Error(t("saveError"));
     }
-
+void supabaseClient.functions
+  .invoke("send-push", {
+    body: {
+      event: "new_item",
+      itemId: savedItem.id
+    }
+  })
+  .then(({ error }) => {
+    if (error) console.warn("物品通知发送失败：", error);
+  });
     itemSaved = true;
 
     const form = getUploadForm();
