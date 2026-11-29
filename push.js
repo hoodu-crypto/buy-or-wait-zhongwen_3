@@ -2,7 +2,8 @@
   // Register/update the click handler on ordinary app visits too. This does
   // not ask for notification permission or create a push subscription.
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=20261129-item-deep-link")
+    navigator.serviceWorker.register("./sw.js?v=20261129-declarative-nav", { updateViaCache: "none" })
+      .then(registration => registration.update())
       .catch(error => console.warn("Service worker update failed:", error));
   }
 
@@ -24,7 +25,7 @@
     button.disabled = true;
     try {
       if (await Notification.requestPermission() !== "granted") return notify(msg[3]);
-      await navigator.serviceWorker.register("./sw.js?v=20261129-item-deep-link");
+      await navigator.serviceWorker.register("./sw.js?v=20261129-declarative-nav", { updateViaCache: "none" });
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (sub && localStorage.getItem("bowPushOwner") !== currentUser.id) {
