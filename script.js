@@ -2536,6 +2536,17 @@ function createWaitModal() {
     const voiceButton = event.target.closest("[data-discussion-voice]");
     if (voiceButton) { void toggleDiscussionVoiceRecording(); return; }
 
+    const unreadThread = event.target.closest("[data-unread-thread-id]");
+    if (unreadThread) {
+      const item = [...finds, ...bowSharedItems].find(entry =>
+        String(entry.id) === String(unreadThread.dataset.unreadThreadId)
+      );
+      if (!item) return;
+      waitModalTab = getItemStatus(item) === "bought" ? "bought" : "waiting";
+      discussionId = String(item.id);
+      renderWaitModal();
+      return;
+    }
     const detail = event.target.closest('[data-discussion-id]');
     if (detail) { discussionId = detail.dataset.discussionId; renderWaitModal(); return; }
     if (event.target.closest('[data-discussion-back]')) { discussionId = null; renderWaitModal(); return; }
@@ -2601,6 +2612,7 @@ function createWaitModal() {
 function openWaitModal(tab = "waiting") {
   const modal = createWaitModal();
 
+  bowUnreadInboxOpen = false;
   discussionId = null;
   const allowedTabs = ["waiting", "bought"];
   waitModalTab = allowedTabs.includes(tab) ? tab : "waiting";
@@ -2649,6 +2661,7 @@ async function openPendingNotificationItem() {
 ========================================== */
 
 function closeWaitModal() {
+  bowUnreadInboxOpen = false;
   const modal = $("waitModal");
 
   if (!modal) {
@@ -2866,6 +2879,36 @@ function renderWaitModal() {
   const selected = discussionId && [...finds, ...bowSharedItems].find(item => String(item.id) === String(discussionId));
   modal.classList.toggle("is-chat-detail", Boolean(selected));
   grid.classList.toggle('bow-disc-detail-grid', Boolean(selected));
+  grid.classList.toggle("bow-unread-inbox-grid", Boolean(bowUnreadInboxOpen && !selected));
+  tabs.hidden = Boolean(bowUnreadInboxOpen);
+  if (bowUnreadInboxOpen && !selected) {
+    title.textContent = unreadInboxText("title");
+    description.textContent = unreadInboxText("description");
+    section.textContent = unreadInboxText("section");
+    const locale = currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "ko-KR";
+    const itemMap = new Map([...finds, ...bowSharedItems].map(item => [String(item.id), item]));
+    grid.innerHTML = bowUnreadMessageItems.map(entry => {
+      const item = itemMap.get(String(entry.itemId));
+      if (!item) return "";
+      const preview = entry.lastPreview || "";
+      const time = entry.lastAt
+        ? new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(entry.lastAt))
+        : "";
+      const countLabel = currentLang === "zh"
+        ? entry.count + " \u6761\u672A\u8BFB"
+        : currentLang === "en"
+          ? entry.count + " unread"
+          : entry.count + "\uAC1C \uC548 \uC77D\uC74C";
+      return '<button type="button" class="bow-unread-thread" data-unread-thread-id="' +
+        escapeHTML(item.id) + '" aria-label="' + escapeHTML(item.name || "") + ", " +
+        escapeHTML(countLabel) + '"><span class="bow-unread-thread-photo"><span class="wait-product-photo">' +
+        renderWaitPhoto(item) + '</span></span><span class="bow-unread-thread-copy"><strong>' +
+        escapeHTML(item.name || "") + '</strong><span>' + escapeHTML(preview) +
+        '</span><small>' + escapeHTML(time) + '</small></span><span class="bow-unread-thread-count">' +
+        entry.count + '</span></button>';
+    }).join("") || '<p class="wait-modal-empty">' + escapeHTML(unreadInboxText("empty")) + '</p>';
+    return;
+  }
   if (selected) {
     activateDiscussionMessages(selected.id);
     const count = finds.filter(x => getItemStatus(x)==='bought' && x.category===selected.category).length;
@@ -5465,6 +5508,7 @@ $('bowLogout').addEventListener('click',async ()=>{
 ========================================================== */
 const BOW_MESSAGE_READS_TABLE = "bow_item_message_reads";
 let bowUnreadMessageItems = [];
+let bowUnreadInboxOpen = false;
 let bowUnreadMessageCount = 0;
 let bowUnreadMessagesReady = false;
 let bowUnreadMessagesError = null;
@@ -5476,6 +5520,33 @@ function accessibleDiscussionItemIds() {
   return [...new Set([...finds, ...bowSharedItems]
     .map(item => String(item?.id || ""))
     .filter(Boolean))];
+}
+
+function unreadInboxText(key) {
+  const words = {
+    ko: {
+      title: "\uC77D\uC9C0 \uC54A\uC740 \uCE5C\uAD6C \uBA54\uC2DC\uC9C0",
+      description: "\uC544\uB798\uC5D0\uC11C \uC77D\uC9C0 \uC54A\uC740 \uB300\uD654\uB97C \uACE8\uB77C \uC5F4\uC5B4\uBCF4\uC138\uC694.",
+      section: "\uC77D\uC9C0 \uC54A\uC740 \uB300\uD654",
+      voice: "\uC74C\uC131 \uBA54\uC2DC\uC9C0",
+      empty: "\uBAA8\uB4E0 \uCE5C\uAD6C \uBA54\uC2DC\uC9C0\uB97C \uC77D\uC5C8\uC5B4\uC694."
+    },
+    zh: {
+      title: "\u672A\u8BFB\u670B\u53CB\u7559\u8A00",
+      description: "\u9009\u62E9\u4E00\u6761\u5BF9\u8BDD\u67E5\u770B\uFF0C\u8BFB\u5B8C\u540E\u53EF\u4EE5\u8FD4\u56DE\u7EE7\u7EED\u67E5\u770B\u3002",
+      section: "\u5F85\u67E5\u770B\u7684\u5BF9\u8BDD",
+      voice: "\u8BED\u97F3\u7559\u8A00",
+      empty: "\u6240\u6709\u670B\u53CB\u7559\u8A00\u90FD\u5DF2\u9605\u8BFB\u3002"
+    },
+    en: {
+      title: "Unread friend messages",
+      description: "Choose a conversation to read. Return here to open the next one.",
+      section: "Unread conversations",
+      voice: "Voice message",
+      empty: "You have read all friend messages."
+    }
+  };
+  return words[currentLang]?.[key] || words.ko[key];
 }
 
 function renderUnreadMessageBadge() {
@@ -5511,7 +5582,7 @@ async function refreshUnreadMessageState() {
     try {
       const { data: messages, error: messagesError } = await supabaseClient
         .from("bow_item_messages")
-        .select("id,item_id,sender_id,created_at")
+        .select("id,item_id,sender_id,body,voice_path,created_at")
         .in("item_id", itemIds)
         .order("created_at", { ascending: true });
       if (messagesError) throw messagesError;
@@ -5535,13 +5606,19 @@ async function refreshUnreadMessageState() {
       for (const message of incoming) {
         if (readIds.has(String(message.id))) continue;
         const itemId = String(message.item_id);
-        const entry = byItem.get(itemId) || { itemId, count: 0, firstAt: message.created_at || "" };
+        const entry = byItem.get(itemId) || {
+          itemId, count: 0, firstAt: message.created_at || "",
+          lastAt: "", lastPreview: "", hasVoice: false
+        };
         entry.count += 1;
         if (!entry.firstAt || (message.created_at && message.created_at < entry.firstAt)) entry.firstAt = message.created_at;
+        if (message.created_at) entry.lastAt = message.created_at;
+        if (message.body) entry.lastPreview = message.body;
+        else if (message.voice_path) entry.lastPreview = unreadInboxText("voice");
         byItem.set(itemId, entry);
       }
       bowUnreadMessageItems = [...byItem.values()].sort((a, b) =>
-        String(a.firstAt).localeCompare(String(b.firstAt))
+        String(b.lastAt).localeCompare(String(a.lastAt))
       );
       bowUnreadMessageCount = bowUnreadMessageItems.reduce((sum, item) => sum + item.count, 0);
       bowUnreadMessagesError = null;
@@ -5552,6 +5629,7 @@ async function refreshUnreadMessageState() {
       bowUnreadMessagesReady = false;
     } finally {
       renderUnreadMessageBadge();
+      if (bowUnreadInboxOpen && !discussionId && $("waitModal")?.classList.contains("open")) renderWaitModal();
       bowUnreadRefreshPromise = null;
     }
   })();
@@ -5615,21 +5693,13 @@ async function openFirstUnreadFriendMessage() {
     notify(t("unreadSetup"));
     return;
   }
-  const next = bowUnreadMessageItems[0];
-  if (!next) {
+  if (!bowUnreadMessageItems.length) {
     notify(t("noUnreadMessages"));
     return;
   }
-  const selected = [...finds, ...bowSharedItems]
-    .find(item => String(item.id) === String(next.itemId));
-  if (!selected) {
-    await refreshUnreadMessageState();
-    notify(t("noUnreadMessages"));
-    return;
-  }
-  waitModalTab = getItemStatus(selected) === "bought" ? "bought" : "waiting";
-  openWaitModal(waitModalTab);
-  discussionId = String(selected.id);
+  openWaitModal("waiting");
+  bowUnreadInboxOpen = true;
+  discussionId = null;
   renderWaitModal();
 }
 

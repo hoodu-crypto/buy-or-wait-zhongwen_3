@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,23 +7,28 @@
   <meta name="theme-color" content="#fff3d5" />
 
   <title>BUY OR WAIT? — Little things, big feelings</title>
+  <!-- KakaoTalk / social sharing preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="BUY OR WAIT?" />
   <meta property="og:description" content="So cute, but wait! 지금은 좋아해도, 결정은 나중에." />
   <meta property="og:url" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_3/" />
-  <meta property="og:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_3/image/share-preview.png" />
+  <meta property="og:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_2/assets/share-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_3/image/share-preview.png" />
+  <meta name="twitter:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_2/assets/share-preview.png" />
 
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="BUY OR WAIT?" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <!-- KakaoTalk / social sharing preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BUY OR WAIT?" />
+  <meta property="og:description" content="So cute, but wait! 지금은 좋아해도, 결정은 나중에." />
+  <meta property="og:url" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_3/" />
+  <meta property="og:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_2/assets/share-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hoodu-crypto.github.io/buy-or-wait-zhongwen_2/assets/share-preview.png" />
 
-  <link rel="icon" type="image/png" href="./image/home-screen-icon.png?v=1" />
-  <link rel="apple-touch-icon" href="./image/home-screen-icon.png?v=1" />
-  <link rel="manifest" href="./manifest.webmanifest" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261127-remove-heart-icons" />
+  <link rel="stylesheet" href="style.css?v=20261130-unread-inbox" />
 
   <!-- Load Supabase library first -->
   <script
@@ -41,64 +47,94 @@
   ></script>
 
   <!-- Main website functionality -->
-  <script src="script.js?v=20261127-remove-heart-icons" defer></script>
+  <script src="script.js?v=20261130-unread-inbox" defer></script>
   <script src="collection.js?v=20261127-remove-heart-icons" defer></script>
 
-  <style>
-    /* 隐藏顶部添加按钮和心愿清单数量按钮 */
-    .header-actions .icon-button,
-    .header-actions .wishlist-trigger {
-      display: none !important;
-    }
-  </style>
+<style>
+  /* 隐藏顶部添加按钮和心愿清单数量按钮 */
+  .header-actions .icon-button,
+  .header-actions .wishlist-trigger {
+    display: none !important;
+  }
+</style>
 
-  <style>
-    /* 隐藏网站中的樱花装饰 */
-    .flower-decoration,
-    .sakura,
-    .cherry-blossom,
-    .floral-icon {
-      display: none !important;
-    }
-  </style>
+<style>
+/* 隐藏网站中的樱花装饰 */
+.flower-decoration,
+.sakura,
+.cherry-blossom,
+.floral-icon {
+  display: none !important;
+}
+</style>
 
-  <script src="./push.js" defer></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="./push.js?v=20261129-declarative-nav" defer></script>
 </head>
 
 <body class="bow-auth-pending">
-  <section id="bowLogin" class="bow-login" aria-label="로그인">
-    <form id="bowLoginForm" class="bow-login-card">
-      <h1>BUY <span>OR</span> WAIT?</h1>
-      <p>지금은 좋아해도, 결정은 나중에.</p>
-      <h2>우리의 작은 공간</h2>
-      <label>이메일<input id="bowEmail" type="email" autocomplete="username" required></label>
-      <label>비밀번호<input id="bowPassword" type="password" autocomplete="current-password" required></label>
-      <label class="bow-show-password"><input id="bowShowPassword" type="checkbox"> 비밀번호 보기</label>
-      <button class="btn btn-yellow full" id="bowLoginButton" type="submit">로그인</button>
-      <p id="bowLoginError" role="status"></p>
-    </form>
-  </section>
+<section id="bowLogin" class="bow-login" aria-label="로그인">
+<form id="bowLoginForm" class="bow-login-card">
+<h1>BUY <span>OR</span> WAIT?</h1><p>지금은 좋아해도, 결정은 나중에.</p>
+<h2>우리의 작은 공간</h2>
+<label>이메일<input id="bowEmail" type="email" autocomplete="username" required></label>
+<label>비밀번호<input id="bowPassword" type="password" autocomplete="current-password" required></label>
+<label class="bow-show-password"><input id="bowShowPassword" type="checkbox"> 비밀번호 보기</label>
+<button class="btn btn-yellow full" id="bowLoginButton" type="submit">로그인</button>
+<p id="bowLoginError" role="status"></p>
+</form></section>
 
   <!-- HEADER -->
   <header class="site-header">
+
     <a class="logo" href="#home" aria-label="BUY OR WAIT home">
       BUY <span>OR</span> WAIT<span class="question">?</span>
     </a>
 
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a class="active" href="#home" data-i18n="navHome">HOME</a>
-      <a href="#how" data-i18n="navHow" data-open-help="true">HOW IT WORKS</a>
+      <a class="active" href="#home" data-i18n="navHome">
+        HOME
+      </a>
+
+      <a href="#how" data-i18n="navHow" data-open-help="true">
+        HOW IT WORKS
+      </a>
     </nav>
 
     <div class="header-actions">
+
       <button type="button" id="bowPush" class="bow-logout">알림 설정</button>
       <button type="button" id="bowLogout" class="bow-logout">로그아웃</button>
-
       <!-- LANGUAGE SWITCH -->
-      <div class="language-switch" role="group" aria-label="Language / 언어 / 语言">
-        <button type="button" data-lang="ko" aria-pressed="false">한</button>
-        <button type="button" data-lang="zh" aria-pressed="false">中</button>
-        <button type="button" data-lang="en" aria-pressed="true" class="selected">EN</button>
+      <div
+        class="language-switch"
+        role="group"
+        aria-label="Language / 언어 / 语言"
+      >
+        <button
+          type="button"
+          data-lang="ko"
+          aria-pressed="false"
+        >
+          한
+        </button>
+
+        <button
+          type="button"
+          data-lang="zh"
+          aria-pressed="false"
+        >
+          中
+        </button>
+
+        <button
+          type="button"
+          data-lang="en"
+          aria-pressed="true"
+          class="selected"
+        >
+          EN
+        </button>
       </div>
 
       <!-- ADD ITEM -->
@@ -108,11 +144,18 @@
         id="uploadTop"
         aria-label="Add a new find"
         title="Add a new find"
-      >＋</button>
+      >
+        ＋
+      </button>
 
       <!-- WISHLIST -->
-      <button type="button" class="wishlist-trigger" id="openWishlist" aria-label="Open wishlist">
-        <span id="wishlistCount">0</span>
+      <button
+        type="button"
+        class="wishlist-trigger"
+        id="openWishlist"
+        aria-label="Open wishlist"
+      >
+         <span id="wishlistCount">0</span>
       </button>
 
       <!-- MOBILE MENU -->
@@ -122,48 +165,95 @@
         id="menuButton"
         aria-label="Toggle menu"
         aria-expanded="false"
-      >☰</button>
+      >
+        ☰
+      </button>
+
     </div>
   </header>
 
   <!-- MOBILE NAVIGATION -->
-  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
-    <a href="#home" data-i18n="navHome">HOME</a>
-    <a href="#how" data-i18n="navHow" data-open-help="true">HOW IT WORKS</a>
+  <nav
+    class="mobile-nav"
+    id="mobileNav"
+    aria-label="Mobile navigation"
+    hidden
+  >
+    <a href="#home" data-i18n="navHome">
+      HOME
+    </a>
+
+    <a href="#how" data-i18n="navHow" data-open-help="true">
+      HOW IT WORKS
+    </a>
   </nav>
 
   <main>
+
     <!-- HERO -->
     <section class="hero" id="home">
+
       <div class="hero-copy">
+
         <h1>
           BUY <em>OR</em><br>
           <span>WAIT?</span>
         </h1>
 
-        <p class="hero-lead" data-i18n-html="lead">
+        <p
+          class="hero-lead"
+          data-i18n-html="lead"
+        >
           It's cute. You love it.<br>
           But do you <i>really</i> need it?
         </p>
 
         <div class="hero-buttons">
-          <button type="button" class="btn btn-yellow" id="heroUpload" data-i18n="want">
-            I WANT IT!
+
+          <button
+            type="button"
+            class="btn btn-yellow"
+            id="heroUpload"
+            data-i18n="want"
+          >
+             I WANT IT!
           </button>
 
-          <button type="button" class="btn btn-outline" id="heroWishlist" data-i18n="wishlist">
+          <button
+            type="button"
+            class="btn btn-outline"
+            id="heroWishlist"
+            data-i18n="wishlist"
+          >
             VIEW MY WISHLIST
           </button>
+
+          <button
+            type="button"
+            class="btn btn-outline unread-messages-button"
+            id="openUnreadMessages"
+            aria-label="Unread messages from your friend"
+          >
+            <span data-i18n="unreadMessages">읽지 않은 친구 메시지</span>
+            <strong id="unreadMessageCount" aria-live="polite">0</strong>
+          </button>
+
         </div>
       </div>
 
       <!-- HERO ILLUSTRATION -->
-      <div class="hero-art" aria-label="Decorative illustration of cute shopping finds">
+      <div
+        class="hero-art"
+        aria-label="Decorative illustration of cute shopping finds"
+      >
+
         <div class="hero-blob"></div>
 
         <div class="art-bag">
           <span class="bag-handle"></span>
-          <span class="bag-label">little<br>finds</span>
+          <span class="bag-label">
+            little<br>finds
+          </span>
         </div>
 
         <div class="art-bear">
@@ -176,51 +266,110 @@
           <strong>SO CUTE!</strong>
           <small>but wait...</small>
         </div>
+
       </div>
+
     </section>
 
     <!-- HOW IT WORKS -->
     <section class="steps-section" id="how">
+
       <div class="section-head">
+
         <h2 data-i18n-html="stepsTitle">
           <span class="steps-title-small">지금은 좋아해도,</span>
           <span class="steps-title-large">결정은 나중에.</span>
         </h2>
+
       </div>
 
       <div class="step-grid">
+
         <!-- STEP 1 -->
         <article class="step-card pink">
-          <span class="step-number" data-i18n="stepNumber1">01 / SPOT IT</span>
+
+          <span
+            class="step-number"
+            data-i18n="stepNumber1"
+          >
+            01 / SPOT IT
+          </span>
+
           <div class="step-emoji step-camera"><img src="assets/camera_icon_transparent.png" alt="" /></div>
-          <h3 data-i18n="step1">Catch the crush</h3>
-          <button type="button" class="text-link step-action-button" id="stepUpload" data-i18n="stepButton1">
+
+          <h3 data-i18n="step1">
+            Catch the crush
+          </h3>
+
+          <button
+            type="button"
+            class="text-link step-action-button"
+            id="stepUpload"
+            data-i18n="stepButton1"
+          >
             ADD A FIND
           </button>
+
         </article>
 
         <!-- STEP 2 -->
         <article class="step-card blue">
-          <span class="step-number" data-i18n="stepNumber2">02 / PAUSE IT</span>
+
+          <span
+            class="step-number"
+            data-i18n="stepNumber2"
+          >
+            02 / PAUSE IT
+          </span>
+
           <div class="step-emoji step-cat">
-            <img src="assets/waiting_cat.png" alt="기다리는 고양이">
-          </div>
-          <h3 data-i18n="step2">Give it a moment</h3>
-          <button type="button" class="text-link step-action-button" id="stepWishlist" data-i18n="stepButton2">
+  <img src="assets/waiting_cat.png" alt="기다리는 고양이">
+</div>
+
+          <h3 data-i18n="step2">
+            Give it a moment
+          </h3>
+
+          <button
+            type="button"
+            class="text-link step-action-button"
+            id="stepWishlist"
+            data-i18n="stepButton2"
+          >
             SEE MY LIST
           </button>
+
         </article>
 
         <!-- STEP 3 -->
         <article class="step-card green">
-          <span class="step-number" data-i18n="stepNumber3">03 / KEEP IT</span>
+
+          <span
+            class="step-number"
+            data-i18n="stepNumber3"
+          >
+            03 / KEEP IT
+          </span>
+
           <div class="step-emoji step-camera"><img src="assets/yigou.PNG" alt="구매한 소품들" /></div>
-          <h3 data-i18n="step3">Choose your ending</h3>
-          <button type="button" id="stepDecide" class="text-link step-action-button" data-i18n="stepButton3">
+
+          <h3 data-i18n="step3">
+            Choose your ending
+          </h3>
+
+          <button
+            type="button"
+            id="stepDecide"
+            class="text-link step-action-button"
+            data-i18n="stepButton3"
+          >
             MY LITTLE FINDS
           </button>
+
         </article>
+
       </div>
+
     </section>
 
     <!-- MONTHLY NO-BUY CALENDAR -->
@@ -231,47 +380,26 @@
             <h2 id="bowCalendarHeading">안 사길 잘했어!</h2>
           </div>
         </div>
-
         <div class="bow-month-nav">
           <button type="button" id="bowPrevMonth" aria-label="Previous month">‹</button>
           <strong id="bowMonthTitle"></strong>
           <button type="button" id="bowNextMonth" aria-label="Next month">›</button>
         </div>
-
         <div class="bow-calendar-summary">
-          <div class="bow-summary-tile pink">
-            <small id="bowCountLabel"></small>
-            <strong id="bowMonthCount">0</strong>
-          </div>
-          <div class="bow-summary-tile yellow">
-            <small id="bowRemainingLabel"></small>
-            <strong id="bowRemaining">15</strong>
-          </div>
-          <div class="bow-summary-tile spending">
-            <small id="bowSpentLabel"></small>
-            <strong id="bowMonthSpent">₩0</strong>
-            <span id="bowBudgetDelta"></span>
-          </div>
+          <div class="bow-summary-tile pink"><small id="bowCountLabel"></small><strong id="bowMonthCount">0</strong></div>
+          <div class="bow-summary-tile yellow"><small id="bowRemainingLabel"></small><strong id="bowRemaining">15</strong></div>
+          <div class="bow-summary-tile spending"><small id="bowSpentLabel"></small><strong id="bowMonthSpent">₩0</strong><span id="bowBudgetDelta"></span></div>
         </div>
-
         <div class="bow-calendar-weekdays" id="bowWeekdays"></div>
         <div class="bow-calendar-days" id="bowCalendarDays"></div>
         <div class="bow-day-detail" id="bowDayDetail" aria-live="polite"></div>
         <ul class="bow-day-items" id="bowDayItems" hidden></ul>
-
-        <div class="bow-rewards-head">
-          <strong id="bowRewardHeading"></strong>
-          <span id="bowRewardProgressText">0 / 15</span>
-        </div>
+        <div class="bow-rewards-head"><strong id="bowRewardHeading"></strong><span id="bowRewardProgressText">0 / 15</span></div>
         <div class="bow-reward-track"><div id="bowRewardFill"></div></div>
         <div class="bow-reward-grid" id="bowRewardGrid"></div>
-
         <div class="bow-gift-collection" id="bowGiftCollection" aria-labelledby="bowGiftCollectionTitle">
           <div class="bow-gift-collection-head">
-            <div>
-              <span class="bow-calendar-kicker">MY LITTLE TREASURES</span>
-              <h3 id="bowGiftCollectionTitle">나의 선물 컬렉션</h3>
-            </div>
+            <div><span class="bow-calendar-kicker">MY LITTLE TREASURES</span><h3 id="bowGiftCollectionTitle">나의 선물 컬렉션</h3></div>
             <span id="bowGiftCollectionCount" class="bow-gift-total">0 / 12</span>
           </div>
           <div id="bowGiftCollectionGrid" class="bow-gift-collection-grid"></div>
@@ -290,168 +418,416 @@
 
     <!-- MY FINDS -->
     <section class="finds-section" id="finds" hidden aria-hidden="true">
+
       <div class="finds-heading">
+
         <div>
-          <span class="section-kicker" data-i18n="findsKicker">YOUR VERY OWN COLLECTION</span>
+
+          <span
+            class="section-kicker"
+            data-i18n="findsKicker"
+          >
+             YOUR VERY OWN COLLECTION
+          </span>
+
           <h2 data-i18n-html="findsTitle">
             My little finds
             <span class="sparkle">✳</span>
           </h2>
-          <p data-i18n="findsDesc">All the things that made you stop and say “aww!”</p>
+
+          <p data-i18n="findsDesc">
+            All the things that made you stop and say “aww!”
+          </p>
+
         </div>
 
-        <button type="button" class="btn btn-outline small" id="findsUpload" data-i18n="add">
+        <button
+          type="button"
+          class="btn btn-outline small"
+          id="findsUpload"
+          data-i18n="add"
+        >
           ＋ ADD A FIND
         </button>
+
       </div>
 
       <!-- FILTER BUTTONS -->
-      <div class="filter-row" role="group" aria-label="Filter finds">
-        <button type="button" class="filter active" data-filter="all" data-i18n="all">ALL FINDS</button>
-        <button type="button" class="filter" data-filter="waiting" data-i18n="waiting">STILL THINKING</button>
-        <button type="button" class="filter" data-filter="bought" data-i18n="bought">ALREADY MINE</button>
+      <div
+        class="filter-row"
+        role="group"
+        aria-label="Filter finds"
+      >
+
+        <button
+          type="button"
+          class="filter active"
+          data-filter="all"
+          data-i18n="all"
+        >
+          ALL FINDS
+        </button>
+
+        <button
+          type="button"
+          class="filter"
+          data-filter="waiting"
+          data-i18n="waiting"
+        >
+          STILL THINKING
+        </button>
+
+        <button
+          type="button"
+          class="filter"
+          data-filter="bought"
+          data-i18n="bought"
+        >
+          ALREADY MINE
+        </button>
+
       </div>
 
       <!-- SAVED ITEMS -->
-      <div class="finds-grid" id="findsGrid"></div>
+      <div
+        class="finds-grid"
+        id="findsGrid"
+      ></div>
+
     </section>
+
   </main>
 
   <!-- OVERLAY -->
-  <div class="overlay" id="overlay" hidden></div>
+  <div
+    class="overlay"
+    id="overlay"
+    hidden
+  ></div>
 
   <!-- WISHLIST DRAWER -->
-  <aside class="drawer" id="wishlistDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
+  <aside
+    class="drawer"
+    id="wishlistDrawer"
+    aria-hidden="true"
+    aria-labelledby="drawerTitle"
+  >
+
     <div class="drawer-header">
+
       <div>
-        <span class="section-kicker" data-i18n="drawerKicker">THE LITTLE PAUSE</span>
+
+        <span
+          class="section-kicker"
+          data-i18n="drawerKicker"
+        >
+           THE LITTLE PAUSE
+        </span>
+
         <h2 id="drawerTitle">
-          <span data-i18n="drawerTitle">My Wishlist</span>
+
+          <span data-i18n="drawerTitle">
+            My Wishlist
+          </span>
+
           <span id="drawerCount">0</span>
+
         </h2>
+
       </div>
 
-      <button type="button" class="close-button" id="closeWishlist" aria-label="Close wishlist">×</button>
+      <button
+        type="button"
+        class="close-button"
+        id="closeWishlist"
+        aria-label="Close wishlist"
+      >
+        ×
+      </button>
+
     </div>
 
-    <div class="drawer-message" data-i18n="drawerMessage">
+    <div
+      class="drawer-message"
+      data-i18n="drawerMessage"
+    >
       A photo is enough for today.
-      You don't have to buy it now
+      You don't have to buy it now 
     </div>
 
-    <div class="drawer-items" id="drawerItems"></div>
+    <div
+      class="drawer-items"
+      id="drawerItems"
+    ></div>
 
     <div class="drawer-bottom">
+
       <div class="drawer-stats">
+
         <span>
-          <span data-i18n="waitingStat">Still thinking</span>
+          <span data-i18n="waitingStat">
+            Still thinking
+          </span>
+
           <b id="waitingTotal">0</b>
         </span>
+
         <span>
-          <span data-i18n="boughtStat">Already mine</span>
+          <span data-i18n="boughtStat">
+            Already mine
+          </span>
+
           <b id="boughtTotal">0</b>
         </span>
+
       </div>
 
-      <button type="button" class="btn btn-yellow full" id="drawerUpload" data-i18n="drawerUpload">
+      <button
+        type="button"
+        class="btn btn-yellow full"
+        id="drawerUpload"
+        data-i18n="drawerUpload"
+      >
         ＋ SAVE ANOTHER FIND
       </button>
-      <button type="button" class="btn btn-outline full" id="drawerCloseBottom" data-i18n="drawerClose">
+
+      <button
+        type="button"
+        class="btn btn-outline full"
+        id="drawerCloseBottom"
+        data-i18n="drawerClose"
+      >
         CONTINUE EXPLORING
       </button>
+
     </div>
+
   </aside>
 
   <!-- UPLOAD MODAL -->
-  <dialog class="upload-dialog" id="uploadDialog" aria-labelledby="uploadTitle">
+  <dialog
+    class="upload-dialog"
+    id="uploadDialog"
+    aria-labelledby="uploadTitle"
+  >
+
     <form id="uploadForm">
+
       <div class="modal-top">
+
         <div>
-          <span class="section-kicker" data-i18n="uploadKicker">A NEW LITTLE CRUSH</span>
-          <h2 id="uploadTitle" data-i18n="uploadTitle">I WANT IT!</h2>
+
+          <span
+            class="section-kicker"
+            data-i18n="uploadKicker"
+          >
+            A NEW LITTLE CRUSH
+          </span>
+
+          <h2
+            id="uploadTitle"
+            data-i18n="uploadTitle"
+          >
+            I WANT IT!
+          </h2>
+
         </div>
-        <button type="button" class="close-button" id="closeUpload" aria-label="Close upload">×</button>
+
+        <button
+          type="button"
+          class="close-button"
+          id="closeUpload"
+          aria-label="Close upload"
+        >
+          ×
+        </button>
+
       </div>
 
-      <p data-i18n="uploadDesc">Snap it, save it, and give yourself a moment to think.</p>
+      <p data-i18n="uploadDesc">
+        Snap it, save it, and give yourself a moment to think.
+      </p>
 
       <!-- PHOTO UPLOAD -->
-      <label class="photo-zone" for="itemPhoto">
-        <img id="photoPreview" alt="Selected item preview" hidden />
+      <label
+        class="photo-zone"
+        for="itemPhoto"
+      >
+
+        <img
+          id="photoPreview"
+          alt="Selected item preview"
+          hidden
+        />
+
         <span id="photoPrompt">
+
           <img class="upload-camera-icon" src="assets/camera_icon_transparent.png" alt="" aria-hidden="true" />
-          <strong data-i18n="photoPrompt">Tap to take a photo or upload one</strong>
-          <small data-i18n="photoLimit">JPG, PNG or WEBP • max 5 MB</small>
+
+          <strong data-i18n="photoPrompt">
+            Tap to take a photo or upload one
+          </strong>
+
+          <small data-i18n="photoLimit">
+            JPG, PNG or WEBP • max 5 MB
+          </small>
+
         </span>
+
       </label>
 
-      <input type="file" id="itemPhoto" accept="image/jpeg,image/png,image/webp" hidden />
+      <input
+        type="file"
+        id="itemPhoto"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+      />
 
       <!-- ITEM NAME -->
       <label class="field">
-        <span data-i18n="nameLabel">WHAT CAUGHT YOUR EYE?</span>
-        <input id="itemName" type="text" required maxlength="60" autocomplete="off" placeholder="" />
+
+        <span data-i18n="nameLabel">
+          WHAT CAUGHT YOUR EYE?
+        </span>
+
+        <input
+          id="itemName"
+          type="text"
+          required
+          maxlength="60"
+          autocomplete="off"
+          placeholder=""
+        />
+
       </label>
 
       <div class="field-row">
+
         <!-- PRICE -->
         <label class="field">
-          <span data-i18n="priceLabel">PRICE</span>
-          <input id="itemPrice" type="number" min="0" step="0.01" required placeholder="0" />
+
+          <span data-i18n="priceLabel">
+            PRICE
+          </span>
+
+          <input
+            id="itemPrice"
+            type="number"
+            min="0"
+            step="0.01"
+            required
+            placeholder="0"
+          />
+
         </label>
 
         <!-- CATEGORY -->
         <label class="field">
-          <span data-i18n="categoryLabel">CATEGORY</span>
+
+          <span data-i18n="categoryLabel">
+            CATEGORY
+          </span>
+
           <select id="itemCategory">
-            <option value="Plushies" data-i18n="catPlushies">Plushies</option>
-            <option value="Keychains" data-i18n="catKeychains">Keychains</option>
-            <option value="Stationery" data-i18n="catStationery">Stationery</option>
-            <option value="Accessories" data-i18n="catAccessories">Accessories</option>
-            <option value="Home decor" data-i18n="catHome">Home decor</option>
-            <option value="Other cute things" data-i18n="catOther">Other cute things</option>
+
+            <option
+              value="Plushies"
+              data-i18n="catPlushies"
+            >
+              Plushies
+            </option>
+
+            <option
+              value="Keychains"
+              data-i18n="catKeychains"
+            >
+              Keychains
+            </option>
+
+            <option
+              value="Stationery"
+              data-i18n="catStationery"
+            >
+              Stationery
+            </option>
+
+            <option
+              value="Accessories"
+              data-i18n="catAccessories"
+            >
+              Accessories
+            </option>
+
+            <option
+              value="Home decor"
+              data-i18n="catHome"
+            >
+              Home decor
+            </option>
+
+            <option
+              value="Other cute things"
+              data-i18n="catOther"
+            >
+              Other cute things
+            </option>
+
           </select>
+
         </label>
+
       </div>
 
-      <!-- SIMILAR ITEMS COMPARISON -->
-      <div id="similarCompareArea" class="similar-compare-area" aria-live="polite" hidden></div>
-      <!-- END SIMILAR ITEMS COMPARISON -->
+<!-- SIMILAR ITEMS COMPARISON -->
+<div
+  id="similarCompareArea"
+  class="similar-compare-area"
+  aria-live="polite"
+  hidden
+></div>
+<!-- END SIMILAR ITEMS COMPARISON -->
 
       <!-- SAVE BUTTON -->
       <div class="modal-actions">
-        <button type="submit" class="btn btn-yellow full" data-i18n="save">SAVE TO WISHLIST</button>
+
+        <button
+          type="submit"
+          class="btn btn-yellow full"
+          data-i18n="save"
+        >
+           SAVE TO WISHLIST
+        </button>
+
       </div>
 
       <!-- ERROR MESSAGE -->
-      <div class="form-error" id="formError" role="alert"></div>
+      <div
+        class="form-error"
+        id="formError"
+        role="alert"
+      ></div>
+
     </form>
+
   </dialog>
+
 
   <!-- UNIFIED CENTERED WAITING / DECISION MODAL -->
   <dialog class="wait-dialog" id="waitDialog" aria-labelledby="waitDialogTitle">
     <div class="wait-dialog-top">
       <button type="button" class="close-button" id="closeWaitDialog" aria-label="Close">×</button>
     </div>
-
     <h2 id="waitDialogTitle" data-i18n="waitDialogTitle">잠깐만 기다려볼까?</h2>
     <p class="wait-dialog-desc" data-i18n="waitDialogDesc">오늘도 천천히 마음에 담아둔 물건을 살펴봐요.</p>
-
     <div class="wait-dialog-tabs" role="group" aria-label="물건 상태">
-      <button type="button" class="wait-dialog-tab active" data-wait-tab="waiting" aria-pressed="true">
-        <span data-i18n="waitTabWaiting">기다리는 중</span><b id="waitCountWaiting">0</b>
-      </button>
-      <button type="button" class="wait-dialog-tab" data-wait-tab="thinking" aria-pressed="false">
-        <span data-i18n="waitTabThinking">다시 생각 중</span><b id="waitCountThinking">0</b>
-      </button>
-      <button type="button" class="wait-dialog-tab" data-wait-tab="bought" aria-pressed="false">
-        <span data-i18n="waitTabBought">이미 샀어요</span><b id="waitCountBought">0</b>
-      </button>
+      <button type="button" class="wait-dialog-tab active" data-wait-tab="waiting" aria-pressed="true"><span data-i18n="waitTabWaiting">기다리는 중</span><b id="waitCountWaiting">0</b></button>
+      <button type="button" class="wait-dialog-tab" data-wait-tab="thinking" aria-pressed="false"><span data-i18n="waitTabThinking">다시 생각 중</span><b id="waitCountThinking">0</b></button>
+      <button type="button" class="wait-dialog-tab" data-wait-tab="bought" aria-pressed="false"><span data-i18n="waitTabBought">이미 샀어요</span><b id="waitCountBought">0</b></button>
     </div>
-
     <h3 class="wait-dialog-list-title" id="waitListTitle">기다리고 있는 귀여운 것들</h3>
     <div class="wait-dialog-items" id="waitItems"></div>
   </dialog>
+
 
   <!-- HOW TO USE: accessible three-language help popup -->
   <dialog id="bowHelpDialog" class="bow-help-dialog" aria-labelledby="bowHelpTitle">
@@ -459,118 +835,90 @@
       <span class="bow-help-kicker">BUY OR WAIT?</span>
       <button type="button" class="bow-help-close" id="bowHelpClose" aria-label="Close">×</button>
     </div>
-
     <h2 id="bowHelpTitle"></h2>
     <p class="bow-help-intro" id="bowHelpIntro"></p>
     <div class="bow-help-steps" id="bowHelpSteps"></div>
     <p class="bow-help-note" id="bowHelpNote"></p>
     <button type="button" class="bow-help-done" id="bowHelpDone"></button>
   </dialog>
-
   <script>
-    (() => {
-      const dialog = document.getElementById('bowHelpDialog');
-      const translations = {
-        ko: {
-          title: '이용 방법',
-          intro: '귀여운 물건을 발견했다면, 바로 사기 전에 잠깐 기록해 봐요.',
-          steps: [
-            ['마음에 담기', '사진을 올리고, 카테고리와 가격, 마음에 든 이유를 기록해요.'],
-            ['비슷한 물건 확인하기', '같은 카테고리의 물건이 있다면 알림을 확인하고 다시 생각해요.'],
-            ['잠깐 기다리기', '위시리스트에 담아 두고, 시간이 지난 뒤에도 필요한지 살펴봐요.'],
-            ['구매한 소품들', '구매했다면 구매한 물건으로 옮기고 만족도를 남겨요.'],
-            ['달력과 작은 선물', '사지 않기로 한 날을 기록하고, 조건을 채우면 비밀 선물을 열어요. 열린 선물은 컬렉션에서 다시 볼 수 있어요.']
-          ],
-          note: '천천히 골라도 괜찮아요. 결정은 나중에!',
-          done: '알겠어요'
-        },
-        zh: {
-          title: '使用方法',
-          intro: '看到喜欢的小东西，先记录下来，不用马上购买。',
-          steps: [
-            ['记录心动', '上传照片，选择类别，填写价格和喜欢它的原因。'],
-            ['查看相似提醒', '如果已经收藏过同类物品，先看看提醒，再决定要不要保存。'],
-            ['再等等', '把喜欢的东西放进愿望清单，过一段时间再考虑是否需要。'],
-            ['已购买', '买下之后，可以把它移到已购买，并记录购买满意度。'],
-            ['日历与小礼物', '记录没有购买的日子，达到解锁条件后打开秘密礼物。解锁的礼物会留在收藏页面，随时可以重新查看。']
-          ],
-          note: '喜欢可以是现在，决定可以晚一点。',
-          done: '我知道啦'
-        },
-        en: {
-          title: 'How it works',
-          intro: 'Found something cute? Save it first. You don’t have to buy it right away.',
-          steps: [
-            ['Save what you love', 'Upload a photo, choose a category, and add its price and what you like about it.'],
-            ['Check for similar items', 'If you have items in the same category, review the reminder before saving.'],
-            ['Wait a little', 'Keep it on your wishlist and decide later whether you really need it.'],
-            ['Bought items', 'If you buy it, move it to Bought and record how satisfied you are.'],
-            ['Calendar & little gifts', 'Track days you choose not to buy. Unlock a secret gift when you meet the requirements, then revisit it in your collection.']
-          ],
-          note: 'Love it now. Decide later.',
-          done: 'Got it!'
-        }
-      };
-
-      function currentLanguage() {
-        const selected = document.querySelector('.language-switch button[aria-pressed="true"]');
-        const code = selected?.dataset.lang || document.documentElement.lang || 'ko';
-        return code.toLowerCase().startsWith('zh')
-          ? 'zh'
-          : code.toLowerCase().startsWith('en')
-            ? 'en'
-            : 'ko';
+  (() => {
+    const dialog = document.getElementById('bowHelpDialog');
+    const translations = {
+      ko: {
+        title: '이용 방법', intro: '귀여운 물건을 발견했다면, 바로 사기 전에 잠깐 기록해 봐요.',
+        steps: [
+          ['마음에 담기', '사진을 올리고, 카테고리와 가격, 마음에 든 이유를 기록해요.'],
+          ['비슷한 물건 확인하기', '같은 카테고리의 물건이 있다면 알림을 확인하고 다시 생각해요.'],
+          ['잠깐 기다리기', '위시리스트에 담아 두고, 시간이 지난 뒤에도 필요한지 살펴봐요.'],
+          ['구매한 소품들', '구매했다면 구매한 물건으로 옮기고 만족도를 남겨요.'],
+          ['달력과 작은 선물', '사지 않기로 한 날을 기록하고, 조건을 채우면 비밀 선물을 열어요. 열린 선물은 컬렉션에서 다시 볼 수 있어요.']
+        ], note: '천천히 골라도 괜찮아요. 결정은 나중에!', done: '알겠어요'
+      },
+      zh: {
+        title: '使用方法', intro: '看到喜欢的小东西，先记录下来，不用马上购买。',
+        steps: [
+          ['记录心动', '上传照片，选择类别，填写价格和喜欢它的原因。'],
+          ['查看相似提醒', '如果已经收藏过同类物品，先看看提醒，再决定要不要保存。'],
+          ['再等等', '把喜欢的东西放进愿望清单，过一段时间再考虑是否需要。'],
+          ['已购买', '买下之后，可以把它移到已购买，并记录购买满意度。'],
+          ['日历与小礼物', '记录没有购买的日子，达到解锁条件后打开秘密礼物。解锁的礼物会留在收藏页面，随时可以重新查看。']
+        ], note: '喜欢可以是现在，决定可以晚一点。', done: '我知道啦'
+      },
+      en: {
+        title: 'How it works', intro: 'Found something cute? Save it first. You don’t have to buy it right away.',
+        steps: [
+          ['Save what you love', 'Upload a photo, choose a category, and add its price and what you like about it.'],
+          ['Check for similar items', 'If you have items in the same category, review the reminder before saving.'],
+          ['Wait a little', 'Keep it on your wishlist and decide later whether you really need it.'],
+          ['Bought items', 'If you buy it, move it to Bought and record how satisfied you are.'],
+          ['Calendar & little gifts', 'Track days you choose not to buy. Unlock a secret gift when you meet the requirements, then revisit it in your collection.']
+        ], note: 'Love it now. Decide later.', done: 'Got it!'
       }
-
-      function openHelp(event) {
-        event.preventDefault();
-        const t = translations[currentLanguage()];
-        document.getElementById('bowHelpTitle').textContent = t.title;
-        document.getElementById('bowHelpIntro').textContent = t.intro;
-
-        const container = document.getElementById('bowHelpSteps');
-        container.replaceChildren();
-
-        t.steps.forEach(([heading, description], index) => {
-          const section = document.createElement('section');
-          section.className = 'bow-help-step';
-
-          const number = document.createElement('span');
-          number.className = 'bow-help-number';
-          number.textContent = String(index + 1).padStart(2, '0');
-
-          const content = document.createElement('div');
-          const h = document.createElement('h3');
-          h.textContent = heading;
-          const p = document.createElement('p');
-          p.textContent = description;
-
-          content.append(h, p);
-          section.append(number, content);
-          container.append(section);
-        });
-
-        document.getElementById('bowHelpNote').textContent = t.note;
-        document.getElementById('bowHelpDone').textContent = t.done;
-
-        const mobileNav = document.getElementById('mobileNav');
-        if (mobileNav) mobileNav.hidden = true;
-        if (!dialog.open) dialog.showModal();
-      }
-
-      document.querySelectorAll('[data-open-help]').forEach(link => {
-        link.addEventListener('click', openHelp);
+    };
+    function currentLanguage() {
+      const selected = document.querySelector('.language-switch button[aria-pressed="true"]');
+      const code = selected?.dataset.lang || document.documentElement.lang || 'ko';
+      return code.toLowerCase().startsWith('zh') ? 'zh' : code.toLowerCase().startsWith('en') ? 'en' : 'ko';
+    }
+    function openHelp(event) {
+      event.preventDefault();
+      const t = translations[currentLanguage()];
+      document.getElementById('bowHelpTitle').textContent = t.title;
+      document.getElementById('bowHelpIntro').textContent = t.intro;
+      const container = document.getElementById('bowHelpSteps');
+      container.replaceChildren();
+      t.steps.forEach(([heading, description], index) => {
+        const section = document.createElement('section');
+        section.className = 'bow-help-step';
+        const number = document.createElement('span');
+        number.className = 'bow-help-number';
+        number.textContent = String(index + 1).padStart(2, '0');
+        const content = document.createElement('div');
+        const h = document.createElement('h3'); h.textContent = heading;
+        const p = document.createElement('p'); p.textContent = description;
+        content.append(h, p); section.append(number, content); container.append(section);
       });
-
-      document.getElementById('bowHelpClose').addEventListener('click', () => dialog.close());
-      document.getElementById('bowHelpDone').addEventListener('click', () => dialog.close());
-      dialog.addEventListener('click', event => {
-        if (event.target === dialog) dialog.close();
-      });
-    })();
+      document.getElementById('bowHelpNote').textContent = t.note;
+      document.getElementById('bowHelpDone').textContent = t.done;
+      const mobileNav = document.getElementById('mobileNav');
+      if (mobileNav) mobileNav.hidden = true;
+      if (!dialog.open) dialog.showModal();
+    }
+    document.querySelectorAll('[data-open-help]').forEach(link => link.addEventListener('click', openHelp));
+    document.getElementById('bowHelpClose').addEventListener('click', () => dialog.close());
+    document.getElementById('bowHelpDone').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  })();
   </script>
 
   <!-- TOAST -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
 </body>
 </html>
