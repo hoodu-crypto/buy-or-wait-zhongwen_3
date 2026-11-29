@@ -1,4 +1,11 @@
 (() => {
+  // Register/update the click handler on ordinary app visits too. This does
+  // not ask for notification permission or create a push subscription.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js?v=20261129-item-deep-link")
+      .catch(error => console.warn("Service worker update failed:", error));
+  }
+
   const key = "BJMBnd05BYw_MqZK49AubyQHWfm1mgUpA0Bd3RgVi1Z9WRp2dUts7h8KUgPU64tIaKEW7XCbhtsit1EeuvPXOd8";
   const copy = {
     ko: ["알림 설정","아이폰은 Safari에서 홈 화면에 추가한 뒤 그 아이콘으로 열어 주세요.","로그인 후 다시 시도해 주세요.","알림 권한을 허용해 주세요.","이 기기에서 알림을 받을 수 있어요."],
@@ -17,7 +24,7 @@
     button.disabled = true;
     try {
       if (await Notification.requestPermission() !== "granted") return notify(msg[3]);
-      await navigator.serviceWorker.register("./sw.js");
+      await navigator.serviceWorker.register("./sw.js?v=20261129-item-deep-link");
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (sub && localStorage.getItem("bowPushOwner") !== currentUser.id) {

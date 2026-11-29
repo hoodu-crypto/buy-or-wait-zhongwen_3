@@ -2601,6 +2601,35 @@ function openWaitModal(tab = "waiting") {
   void bowRefreshShared();
 }
 
+async function openNotificationItem(itemId) {
+  const targetId = String(itemId || "").trim();
+  if (!targetId || !await ensureCloudConnection()) return false;
+
+  // Load the current user's items and accepted friends' shared items before
+  // resolving the destination. Photo notifications can point to a friend's item.
+  await Promise.all([refreshCloudFinds(), bowRefreshShared()]);
+  let item = [...finds, ...bowSharedItems].find(entry => String(entry.id) === targetId);
+  if (!item) {
+    await Promise.all([refreshCloudFinds(), bowRefreshShared()]);
+    item = [...finds, ...bowSharedItems].find(entry => String(entry.id) === targetId);
+  }
+  if (!item) return false;
+
+  openWaitModal(getItemStatus(item) === "bought" ? "bought" : "waiting");
+  discussionId = targetId;
+  renderWaitModal();
+
+  const cleanURL = new URL(location.href);
+  ["bowItemId", "bowMessageId", "bowPushType"].forEach(key => cleanURL.searchParams.delete(key));
+  history.replaceState(history.state, "", cleanURL.href);
+  return true;
+}
+
+async function openPendingNotificationItem() {
+  const itemId = new URL(location.href).searchParams.get("bowItemId");
+  if (itemId) await openNotificationItem(itemId);
+}
+
 /* ==========================================
    CLOSE WAIT MODAL
 ========================================== */
@@ -2820,7 +2849,7 @@ function renderWaitModal() {
     ? [...finds, ...bowSharedItems].filter(item => ["waiting", "thinking"].includes(getItemStatus(item)))
     : getItemsByStatus("bought");
 
-  const selected = waitModalTab === "waiting" && visibleItems.find(item => String(item.id) === discussionId);
+  const selected = discussionId && [...finds, ...bowSharedItems].find(item => String(item.id) === String(discussionId));
   modal.classList.toggle("is-chat-detail", Boolean(selected));
   grid.classList.toggle('bow-disc-detail-grid', Boolean(selected));
   if (selected) {
@@ -4603,6 +4632,8 @@ async function startApplication() {
     );
   }
 
+  if (cloudReady) await openPendingNotificationItem();
+
   console.log(
     "[BUY OR WAIT?] Initialization finished."
   );
@@ -5177,6 +5208,7 @@ $('bowLoginForm').addEventListener('submit',async e=>{
     $('bowPassword').value='';
     cloudReady=false; currentUser=null;
     if(!await initializeSupabase()) throw new Error('데이터 연결 실패');
+    await openPendingNotificationItem();
   } catch(error){$('bowLoginError').textContent=error.message;} finally {button.disabled=false;}
 });
 $('bowLogout').addEventListener('click',async ()=>{
