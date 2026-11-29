@@ -38,6 +38,9 @@ const I18N = {
     lead: "너무 귀여워. 갖고 싶어.<br>그런데 <i>정말</i> 필요할까?",
     want: " 갖고 싶어!",
     wishlist: "위시리스트 보기",
+    unreadMessages: "친구 메시지",
+    noUnreadMessages: "읽지 않은 친구 메시지가 없어요.",
+    unreadSetup: "읽지 않은 메시지 기능을 설정하려면 Supabase에서 동봉된 SQL을 먼저 실행해 주세요.",
     ticker: " 발견하기  저장하기  다시 생각하기  가진 것 사랑하기",
     stepsKicker: "작은 사용 안내",
     stepsTitle: "<span class=\"steps-title-small\">지금은 좋아해도,</span><span class=\"steps-title-large\">결정은 나중에.</span>",
@@ -125,6 +128,9 @@ const I18N = {
     lead: "太可爱了，好想拥有。<br>但是<i>真的</i>需要吗？",
     want: " 好想拥有！",
     wishlist: "查看心愿清单",
+    unreadMessages: "未读朋友留言",
+    noUnreadMessages: "没有未读的朋友留言。",
+    unreadSetup: "未读留言功能尚未设置，请先在 Supabase 执行随附的 SQL。",
     ticker: " 发现它  收藏它  再想一想  珍惜已拥有的",
     stepsKicker: "使用指南",
     stepsTitle: "<span class=\"steps-title-small\">现在喜欢，</span><span class=\"steps-title-large\">以后再决定。</span>",
@@ -212,6 +218,9 @@ const I18N = {
     lead: "It's cute. You love it.<br>But do you <i>really</i> need it?",
     want: " I WANT IT!",
     wishlist: "VIEW MY WISHLIST",
+    unreadMessages: "UNREAD",
+    noUnreadMessages: "You have no unread messages.",
+    unreadSetup: "Unread messages are not set up yet. Run the included SQL in Supabase first.",
     ticker: " SPOT IT  SAVE IT  THINK TWICE  LOVE WHAT YOU HAVE",
     stepsKicker: "A LITTLE GUIDE",
     stepsTitle: "<span class=\"steps-title-small\">Love it now.</span><span class=\"steps-title-large\">Decide later.</span>",
@@ -2059,6 +2068,10 @@ function addDiscussionMessage(message) {
   bowDiscussionMessagesStatus = "ready";
   bowDiscussionMessagesErrorDetail = "";
   renderDiscussionThread();
+  if (discussionId && String(discussionId) === String(message.item_id) &&
+      String(message.sender_id) !== String(currentUser?.id)) {
+    void markIncomingMessagesRead(message.item_id, [message]);
+  }
 }
 
 function clearDiscussionMessageChannel() {
@@ -2130,6 +2143,7 @@ async function loadDiscussionMessages(itemId) {
     bowDiscussionMessagesStatus = "ready";
     bowDiscussionMessagesErrorDetail = "";
     renderWaitModal();
+    void markIncomingMessagesRead(itemKey, bowDiscussionMessages);
     for (const message of bowDiscussionMessages) {
       if (message.voice_path && !message.voice_url) void resolveDiscussionVoiceURL(message);
     }
@@ -5443,3 +5457,205 @@ $('bowLogout').addEventListener('click',async ()=>{
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render, { once: true });
   else render();
 })();
+
+/* ==========================================================
+   PER-ACCOUNT UNREAD FRIEND MESSAGES
+   Read receipts live in bow_item_message_reads so each account
+   has its own unread count on all of its devices.
+========================================================== */
+const BOW_MESSAGE_READS_TABLE = "bow_item_message_reads";
+let bowUnreadMessageItems = [];
+let bowUnreadMessageCount = 0;
+let bowUnreadMessagesReady = false;
+let bowUnreadMessagesError = null;
+let bowUnreadChannel = null;
+let bowUnreadChannelUserId = "";
+let bowUnreadRefreshPromise = null;
+
+function accessibleDiscussionItemIds() {
+  return [...new Set([...finds, ...bowSharedItems]
+    .map(item => String(item?.id || ""))
+    .filter(Boolean))];
+}
+
+function renderUnreadMessageBadge() {
+  const button = $("openUnreadMessages");
+  const badge = $("unreadMessageCount");
+  if (!button || !badge) return;
+  badge.textContent = bowUnreadMessagesError ? "—" : String(bowUnreadMessageCount);
+  const labels = { ko: "읽지 않은 친구 메시지", zh: "未读朋友留言", en: "Unread friend messages" };
+  button.setAttribute("aria-label", `${labels[currentLang] || labels.ko}: ${bowUnreadMessagesError ? "—" : bowUnreadMessageCount}`);
+  button.dataset.unreadCount = String(bowUnreadMessageCount);
+}
+
+async function refreshUnreadMessageState() {
+  if (bowUnreadRefreshPromise) return bowUnreadRefreshPromise;
+  if (!supabaseClient || !currentUser) {
+    bowUnreadMessageItems = [];
+    bowUnreadMessageCount = 0;
+    bowUnreadMessagesError = null;
+    bowUnreadMessagesReady = false;
+    renderUnreadMessageBadge();
+    return;
+  }
+  const itemIds = accessibleDiscussionItemIds();
+  if (!itemIds.length) {
+    bowUnreadMessageItems = [];
+    bowUnreadMessageCount = 0;
+    bowUnreadMessagesError = null;
+    bowUnreadMessagesReady = true;
+    renderUnreadMessageBadge();
+    return;
+  }
+  bowUnreadRefreshPromise = (async () => {
+    try {
+      const { data: messages, error: messagesError } = await supabaseClient
+        .from("bow_item_messages")
+        .select("id,item_id,sender_id,created_at")
+        .in("item_id", itemIds)
+        .order("created_at", { ascending: true });
+      if (messagesError) throw messagesError;
+
+      const incoming = (messages || []).filter(message =>
+        String(message.sender_id) !== String(currentUser.id)
+      );
+      const incomingIds = incoming.map(message => String(message.id));
+      let readIds = new Set();
+      if (incomingIds.length) {
+        const { data: reads, error: readsError } = await supabaseClient
+          .from(BOW_MESSAGE_READS_TABLE)
+          .select("message_id")
+          .eq("user_id", currentUser.id)
+          .in("message_id", incomingIds);
+        if (readsError) throw readsError;
+        readIds = new Set((reads || []).map(row => String(row.message_id)));
+      }
+
+      const byItem = new Map();
+      for (const message of incoming) {
+        if (readIds.has(String(message.id))) continue;
+        const itemId = String(message.item_id);
+        const entry = byItem.get(itemId) || { itemId, count: 0, firstAt: message.created_at || "" };
+        entry.count += 1;
+        if (!entry.firstAt || (message.created_at && message.created_at < entry.firstAt)) entry.firstAt = message.created_at;
+        byItem.set(itemId, entry);
+      }
+      bowUnreadMessageItems = [...byItem.values()].sort((a, b) =>
+        String(a.firstAt).localeCompare(String(b.firstAt))
+      );
+      bowUnreadMessageCount = bowUnreadMessageItems.reduce((sum, item) => sum + item.count, 0);
+      bowUnreadMessagesError = null;
+      bowUnreadMessagesReady = true;
+    } catch (error) {
+      console.warn("Could not refresh unread friend messages:", error);
+      bowUnreadMessagesError = error;
+      bowUnreadMessagesReady = false;
+    } finally {
+      renderUnreadMessageBadge();
+      bowUnreadRefreshPromise = null;
+    }
+  })();
+  return bowUnreadRefreshPromise;
+}
+
+async function markIncomingMessagesRead(itemId, messages) {
+  if (!supabaseClient || !currentUser || !itemId || !Array.isArray(messages)) return;
+  const rows = messages
+    .filter(message => message?.id && String(message.sender_id) !== String(currentUser.id))
+    .map(message => ({
+      user_id: currentUser.id,
+      item_id: String(itemId),
+      message_id: String(message.id)
+    }));
+  if (!rows.length) return;
+  try {
+    const { error } = await supabaseClient
+      .from(BOW_MESSAGE_READS_TABLE)
+      .upsert(rows, { onConflict: "user_id,message_id", ignoreDuplicates: true });
+    if (error) throw error;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await refreshUnreadMessageState();
+  } catch (error) {
+    console.warn("Could not mark friend messages as read:", error);
+    bowUnreadMessagesError = error;
+    renderUnreadMessageBadge();
+  }
+}
+
+function subscribeToUnreadMessages() {
+  if (!supabaseClient || !currentUser) return;
+  const uid = String(currentUser.id);
+  if (bowUnreadChannel && bowUnreadChannelUserId === uid) return;
+  if (bowUnreadChannel) void supabaseClient.removeChannel(bowUnreadChannel);
+  bowUnreadChannelUserId = uid;
+  bowUnreadChannel = supabaseClient
+    .channel(`bow-unread-messages:${uid}`)
+    .on("postgres_changes", {
+      event: "INSERT",
+      schema: "public",
+      table: "bow_item_messages"
+    }, payload => {
+      const row = payload.new;
+      if (!row || String(row.sender_id) === uid) return;
+      if (!accessibleDiscussionItemIds().includes(String(row.item_id))) return;
+      void refreshUnreadMessageState();
+    })
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Unread messages realtime status:", status);
+      }
+    });
+}
+
+async function openFirstUnreadFriendMessage() {
+  if (!await ensureCloudConnection()) return;
+  await bowRefreshShared();
+  await refreshUnreadMessageState();
+  if (bowUnreadMessagesError || !bowUnreadMessagesReady) {
+    notify(t("unreadSetup"));
+    return;
+  }
+  const next = bowUnreadMessageItems[0];
+  if (!next) {
+    notify(t("noUnreadMessages"));
+    return;
+  }
+  const selected = [...finds, ...bowSharedItems]
+    .find(item => String(item.id) === String(next.itemId));
+  if (!selected) {
+    await refreshUnreadMessageState();
+    notify(t("noUnreadMessages"));
+    return;
+  }
+  waitModalTab = getItemStatus(selected) === "bought" ? "bought" : "waiting";
+  openWaitModal(waitModalTab);
+  discussionId = String(selected.id);
+  renderWaitModal();
+}
+
+const bowOriginalLoadCloudFindsForUnread = loadCloudFinds;
+loadCloudFinds = async function (...args) {
+  const result = await bowOriginalLoadCloudFindsForUnread(...args);
+  subscribeToUnreadMessages();
+  void refreshUnreadMessageState();
+  return result;
+};
+
+const bowOriginalRefreshSharedForUnread = bowRefreshShared;
+bowRefreshShared = async function (...args) {
+  const result = await bowOriginalRefreshSharedForUnread(...args);
+  subscribeToUnreadMessages();
+  void refreshUnreadMessageState();
+  return result;
+};
+
+document.addEventListener("click", event => {
+  if (event.target.closest?.("#openUnreadMessages")) {
+    event.preventDefault();
+    void openFirstUnreadFriendMessage();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && currentUser) void refreshUnreadMessageState();
+});
