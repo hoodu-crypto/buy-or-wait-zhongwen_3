@@ -67,7 +67,7 @@
         const url=String(x.photo_url||'');
         const img=/^(https?:|blob:|data:image\/)/.test(url)?`<img src="${esc(url)}" alt="" loading="lazy">`:`${cat?catImage(cat):''}`;
         const value=convert(x),price=Number(x.price)>0?(value===null?'—':fmt(value,text.currency)):text.missing;
-        return `<article><div class="bow-collection-photo">${img}</div><strong>${esc(x.name||x.item_name||'')}</strong><small>${esc(price)}</small></article>`;
+        return `<article><div class="bow-collection-photo">${img}</div><strong>${esc(x.name||x.item_name||'')}</strong><small>${esc(price)}</small>${renderSatisfactionReadout(satisfactionScore(x.satisfaction))}</article>`;
       }).join('')}</div>`:`<p class="bow-collection-empty">${text.empty}</p>`);
     }
   }

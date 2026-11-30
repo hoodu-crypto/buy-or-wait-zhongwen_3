@@ -2672,3 +2672,40 @@ html body #waitModal.wait-modal.is-chat-detail .wait-modal-section-title {
   max-width: 350px;
 }
 .upload-dialog .upload-voice [hidden] { display: none; }
+
+.bow-rating-stars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  color: #946473;
+}
+.bow-rating-stars svg {
+  width: min(78%, 32px);
+  height: auto;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.bow-rating-stars .is-filled { fill: #e9ad73; }
+.bow-rating-control { position: relative; }
+.bow-rating-control .bow-rating-stars { min-height: 44px; }
+#waitModal .bow-rating-control [data-satisfaction-slider] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  touch-action: none;
+}
+.bow-rating-control:focus-within {
+  outline: 2px solid #946473;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.bow-satisfaction-readout {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+.bow-satisfaction-readout .bow-rating-stars { width: min(145px, 100%); }
+.bow-rating-caption { font-size: .85em; }

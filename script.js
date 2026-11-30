@@ -459,9 +459,9 @@ function normalizeStatus(status) {
 function normalizeItem(row) {
   const status = normalizeStatus(row.status);
   const rawNote = String(row.note || "");
-  const satisfactionMatch = rawNote.match(/\n?\[\[bow-satisfaction:(love|okay|regret)\]\]\s*$/);
+  const satisfactionMatch = rawNote.match(/\n?\[\[bow-satisfaction:(love|okay|regret|[1-5])\]\]\s*$/);
   const note = satisfactionMatch
-    ? rawNote.replace(/\n?\[\[bow-satisfaction:(love|okay|regret)\]\]\s*$/, "").trimEnd()
+    ? rawNote.replace(/\n?\[\[bow-satisfaction:(love|okay|regret|[1-5])\]\]\s*$/, "").trimEnd()
     : rawNote;
 
   return {
@@ -484,7 +484,7 @@ function normalizeItem(row) {
       "KRW",
 
     note,
-    satisfaction: satisfactionMatch?.[1] || "",
+    satisfaction: satisfactionScore(satisfactionMatch?.[1]),
 
     photo_path:
       row.photo_path ||
@@ -1189,7 +1189,7 @@ async function insertCloudItem(itemData) {
 ========================================== */
 
 async function updateCloudItemSatisfaction(itemId, satisfaction) {
-  if (!["love", "okay", "regret"].includes(satisfaction)) {
+  if (!Number.isInteger(satisfaction) || satisfaction < 1 || satisfaction > 5) {
     throw new Error(`Invalid purchase satisfaction: ${satisfaction}`);
   }
   if (!await ensureCloudConnection()) {
@@ -1975,10 +1975,28 @@ let waitModalTab = "waiting";
 let discussionId = null;
 let bowSharedItems = [];
 let waitModalBusy = false;
-const satisfactionValues = ["regret", "okay", "love"];
-function satisfactionLabel(value) {
-  return waitText("satisfaction" + value[0].toUpperCase() + value.slice(1));
+function satisfactionScore(value) {
+  return { regret: 1, okay: 3, love: 5 }[value] || (/^[1-5]$/.test(String(value)) ? Number(value) : 0);
 }
+
+function drawSatisfactionStars(score) {
+  return Array.from({ length: 5 }, (_, i) =>
+    '<svg viewBox="0 0 24 24" aria-hidden="true" class="' + (i < score ? 'is-filled' : '') +
+    '"><path d="m12 2.5 2.85 5.8 6.4.93-4.63 4.51 1.1 6.37L12 17.1l-5.72 3.01 1.1-6.37-4.63-4.51 6.4-.93z"/></svg>'
+  ).join("");
+}
+
+function satisfactionText(score) {
+  return score ? score + " / 5" : ({ ko: "아직 평가하지 않았어요", zh: "还未评分", en: "Not yet rated" })[currentLang];
+}
+
+function renderSatisfactionReadout(score) {
+  const label = ({ ko: "내 만족도", zh: "我的满意度", en: "My satisfaction" })[currentLang];
+  return `<div class="bow-satisfaction-readout"><span>${label}</span>
+    <span class="bow-rating-stars" aria-hidden="true">${drawSatisfactionStars(score)}</span>
+    <span class="bow-rating-caption">${satisfactionText(score)}</span></div>`;
+}
+
 let satisfactionOpenItemId = null;
 let bowDiscussionMessages = [];
 let bowDiscussionMessageItemId = "";
@@ -2591,7 +2609,7 @@ function createWaitModal() {
       }
       if (nextStatus === "set-satisfaction") {
         const slider = actionButton.parentElement.querySelector("[data-satisfaction-slider]");
-        await updateWaitSatisfaction(itemId, satisfactionValues[slider.valueAsNumber]);
+        await updateWaitSatisfaction(itemId, slider.valueAsNumber);
         return;
       }
       await updateWaitItem(itemId, nextStatus);
@@ -2605,9 +2623,33 @@ function createWaitModal() {
     await sendDiscussionMessage();
   });
 
+  const updateStarDrag = (event, slider) => {
+    const bounds = slider.getBoundingClientRect();
+    const fraction = (event.clientX - bounds.left) / bounds.width;
+    slider.value = Math.min(5, Math.max(1, Math.floor(fraction * 5) + 1));
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  modal.addEventListener("pointerdown", event => {
+    const slider = event.target.closest("[data-satisfaction-slider]");
+    if (!slider || !event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    slider.focus({ preventScroll: true });
+    slider.setPointerCapture(event.pointerId);
+    updateStarDrag(event, slider);
+  });
+
+  modal.addEventListener("pointermove", event => {
+    const slider = event.target.closest("[data-satisfaction-slider]");
+    if (slider?.hasPointerCapture(event.pointerId)) updateStarDrag(event, slider);
+  });
+
   modal.addEventListener("input", (event) => {
     if (event.target.matches("[data-satisfaction-slider]")) {
-      event.target.setAttribute("aria-valuetext", satisfactionLabel(satisfactionValues[event.target.valueAsNumber]));
+      const slider = event.target;
+      slider.setAttribute("aria-valuetext", satisfactionText(slider.valueAsNumber));
+      slider.previousElementSibling.innerHTML = drawSatisfactionStars(slider.valueAsNumber);
+      slider.closest(".wait-satisfaction-options").querySelector("button").disabled = !slider.valueAsNumber;
       return;
     }
     if (event.target.matches("[data-discussion-input]")) {
@@ -2752,19 +2794,19 @@ function renderWaitActions(item) {
     `;
   }
 
-  const currentRating = item.satisfaction
-    ? `<small>${escapeHTML(waitText("satisfactionSaved"))}: ${escapeHTML(waitText(`satisfaction${item.satisfaction[0].toUpperCase()}${item.satisfaction.slice(1)}`))}</small>`
+  const rating = satisfactionScore(item.satisfaction);
+  const currentRating = rating
+    ? `<small>${escapeHTML(waitText("satisfactionSaved"))} · ${satisfactionText(rating)}</small>`
     : "";
-  const rating = item.satisfaction || "okay";
   const ratingOptions = satisfactionOpenItemId === String(item.id)
     ? `<div class="wait-satisfaction-options">
-        <input type="range" data-satisfaction-slider min="0" max="2" step="1"
-          value="${satisfactionValues.indexOf(rating)}" aria-label="${escapeHTML(waitText("satisfactionAction"))}"
-          aria-valuetext="${escapeHTML(satisfactionLabel(rating))}">
-        <div class="wait-satisfaction-labels" aria-hidden="true">
-          ${satisfactionValues.map(value => `<span>${escapeHTML(satisfactionLabel(value))}</span>`).join("")}
+        <div class="bow-rating-control">
+          <span class="bow-rating-stars" aria-hidden="true">${drawSatisfactionStars(rating)}</span>
+          <input type="range" data-satisfaction-slider min="0" max="5" step="1"
+            value="${rating}" aria-label="${escapeHTML(waitText("satisfactionAction"))}"
+            aria-valuetext="${escapeHTML(satisfactionText(rating))}">
         </div>
-        <button type="button" class="wait-action" data-wait-action="set-satisfaction" data-wait-id="${id}">
+        <button type="button" class="wait-action" data-wait-action="set-satisfaction" data-wait-id="${id}" ${rating ? "" : "disabled"}>
           ${escapeHTML(waitText("satisfactionSave"))}
         </button>
       </div>`
@@ -2958,6 +3000,7 @@ async function updateWaitSatisfaction(itemId, satisfaction) {
   const modal = $("waitModal");
   if (modal) modal.classList.add("updating");
   try {
+    if (satisfaction < 1 || satisfaction > 5) return;
     await updateCloudItemSatisfaction(itemId, satisfaction);
     satisfactionOpenItemId = null;
     renderWaitModal();
