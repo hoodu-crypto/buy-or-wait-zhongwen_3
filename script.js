@@ -355,6 +355,8 @@ function applyLanguage(language = currentLang) {
     console.warn("Could not save language:", error);
   }
 
+  if ($("uploadVoiceToggle")) renderUploadVoice();
+
   document.documentElement.lang =
     currentLang === "zh" ? "zh-CN" : currentLang;
 
@@ -3159,12 +3161,15 @@ function openUpload() {
    CLOSE UPLOAD MODAL
 ========================================== */
 
-function closeUpload() {
+function closeUpload(force = false) {
+  if (busy && force !== true) return;
   const dialog = getUploadDialog();
 
   if (!dialog) {
     return;
   }
+
+  if (uploadVoiceSession) releaseUploadVoiceSession(uploadVoiceSession);
 
   if (
     typeof dialog.close === "function" &&
@@ -3474,11 +3479,11 @@ function setUploadSavingState(isSaving) {
     return;
   }
 
-  button.disabled = Boolean(isSaving);
+  button.disabled = Boolean(isSaving || uploadVoiceSession);
 
   button.textContent = isSaving
     ? t("saving")
-    : t($("uploadFriendMessage")?.value.trim() ? "uploadAndSend" : "save");
+    : t($("uploadFriendMessage")?.value.trim() || uploadVoiceDraft ? "uploadAndSend" : "save");
 
   button.setAttribute(
     "aria-busy",
@@ -3497,19 +3502,130 @@ uploadMessageInput?.addEventListener("input", () => {
   if (!busy) setUploadSavingState(false);
 });
 
+let uploadVoiceDraft = null;
+let uploadVoiceSession = null;
+
+function renderUploadVoice() {
+  const words = {
+    ko: ["음성 녹음", "녹음 끝내기", "녹음 삭제"],
+    zh: ["录制语音", "结束录音", "删除录音"],
+    en: ["Record voice", "Stop recording", "Remove recording"]
+  }[currentLang];
+  $("uploadVoiceToggle").textContent = words[uploadVoiceSession?.recorder ? 1 : 0];
+  $("uploadVoiceToggle").disabled = busy || Boolean(uploadVoiceSession && !uploadVoiceSession.recorder);
+  $("uploadVoiceToggle").setAttribute("aria-pressed", String(Boolean(uploadVoiceSession?.recorder)));
+  $("uploadVoiceRemove").textContent = words[2];
+  $("uploadVoiceRemove").hidden = !uploadVoiceDraft;
+  $("uploadVoiceRemove").disabled = busy || Boolean(uploadVoiceSession);
+  $("uploadVoicePreview").hidden = !uploadVoiceDraft;
+  $("uploadVoiceStatus").textContent = uploadVoiceSession?.recorder ? waitText("voiceRecording") : "";
+  setUploadSavingState(busy);
+}
+
+function clearUploadVoiceDraft() {
+  const preview = $("uploadVoicePreview");
+  preview.pause();
+  preview.removeAttribute("src");
+  if (uploadVoiceDraft) URL.revokeObjectURL(uploadVoiceDraft.url);
+  uploadVoiceDraft = null;
+}
+
+function releaseUploadVoiceSession(session) {
+  if (uploadVoiceSession === session) uploadVoiceSession = null;
+  clearTimeout(session.timer);
+  session.stream?.getTracks().forEach(track => track.stop());
+}
+
+async function toggleUploadVoice() {
+  if (busy) return;
+  if (uploadVoiceSession?.recorder) {
+    if (uploadVoiceSession.recorder.state === "recording") uploadVoiceSession.recorder.stop();
+    return;
+  }
+  if (uploadVoiceSession) return;
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    formError(waitText("voiceUnsupported"));
+    return;
+  }
+  formError("");
+  const session = {};
+  uploadVoiceSession = session;
+  renderUploadVoice();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    session.stream = stream;
+    if (uploadVoiceSession !== session) {
+      releaseUploadVoiceSession(session);
+      return;
+    }
+    const mimeType = chooseDiscussionAudioMimeType();
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+    const started = Date.now();
+    session.recorder = recorder;
+    recorder.ondataavailable = event => {
+      if (event.data?.size) chunks.push(event.data);
+    };
+    recorder.onerror = () => {
+      if (uploadVoiceSession !== session) return;
+      releaseUploadVoiceSession(session);
+      renderUploadVoice();
+      formError(waitText("voiceSendError"));
+    };
+    recorder.onstop = () => {
+      if (uploadVoiceSession !== session) return;
+      const durationMs = Date.now() - started;
+      releaseUploadVoiceSession(session);
+      const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" });
+      if (durationMs < 1000 || !blob.size) {
+        formError(waitText("voiceEmpty"));
+      } else if (blob.size > 10 * 1024 * 1024) {
+        formError(waitText("voiceSendError"));
+      } else {
+        clearUploadVoiceDraft();
+        const url = URL.createObjectURL(blob);
+        uploadVoiceDraft = { blob, durationMs, url };
+        $("uploadVoicePreview").src = url;
+      }
+      renderUploadVoice();
+    };
+    recorder.start(500);
+    session.timer = setTimeout(() => {
+      if (recorder.state === "recording") recorder.stop();
+    }, 60_000);
+    renderUploadVoice();
+  } catch (error) {
+    if (uploadVoiceSession !== session) return;
+    releaseUploadVoiceSession(session);
+    renderUploadVoice();
+    formError(waitText(error.name === "NotAllowedError" ? "voicePermission" : "voiceSendError"));
+  }
+}
+
+$("uploadVoiceToggle").addEventListener("click", toggleUploadVoice);
+$("uploadVoiceRemove").addEventListener("click", () => {
+  clearUploadVoiceDraft();
+  renderUploadVoice();
+});
+getUploadDialog().addEventListener("cancel", event => {
+  if (busy) event.preventDefault();
+});
+
 async function saveNewFind(event) {
   event.preventDefault();
 
-  if (busy) {
+  if (busy || uploadVoiceSession) {
     return;
   }
 
   let uploadedPhotoPath = "";
   let itemSaved = false;
+  let uploadedVoicePath = "";
+  const voice = uploadVoiceDraft;
   setBusy(true);
 
   try {
-    setUploadSavingState(true);
+    renderUploadVoice();
     formError("");
 
     const body = $("uploadFriendMessage")?.value.trim() || "";
@@ -3532,15 +3648,26 @@ async function saveNewFind(event) {
       pendingUploadItem = { userId: currentUser.id, item: savedItem };
     }
 
-    let messageId = null;
-    if (body) {
-      const { data, error } = await supabaseClient
-        .from("bow_item_messages")
-        .insert({ item_id: String(savedItem.id), sender_id: currentUser.id, body })
-        .select("id")
-        .single();
+    const message = { item_id: String(savedItem.id), sender_id: currentUser.id };
+    const messages = [];
+    if (body) messages.push({ ...message, body, voice_path: null, voice_duration_ms: null });
+    if (voice) {
+      const mimeType = voice.blob.type || "audio/webm";
+      const path = `${savedItem.id}/${currentUser.id}/${crypto.randomUUID()}.${discussionAudioExtension(mimeType)}`;
+      const { error } = await supabaseClient.storage.from(BOW_VOICE_BUCKET)
+        .upload(path, voice.blob, { contentType: mimeType, upsert: false });
       if (error) throw error;
-      messageId = data.id;
+      uploadedVoicePath = path;
+      messages.push({ ...message, body: null, voice_path: path, voice_duration_ms: voice.durationMs });
+    }
+
+    let messageId = null;
+    if (messages.length) {
+      const { data, error } = await supabaseClient.from("bow_item_messages")
+        .insert(messages).select("id,voice_path");
+      if (error) throw error;
+      uploadedVoicePath = "";
+      messageId = (data.find(row => !row.voice_path) || data[0]).id;
     }
 
     pendingUploadItem = null;
@@ -3563,7 +3690,7 @@ async function saveNewFind(event) {
     clearPhotoPreview();
     formError("");
 
-    closeUpload();
+    closeUpload(true);
 
     notify(t("saved"));
 
@@ -3575,6 +3702,10 @@ async function saveNewFind(event) {
       "Save new find failed:",
       error
     );
+
+    if (uploadedVoicePath) {
+      void supabaseClient.storage.from(BOW_VOICE_BUCKET).remove([uploadedVoicePath]);
+    }
 
     formError(
       pendingUploadItem ? t("uploadMessageRetry") : `${t("saveError")}: ${error.message}`
@@ -3606,7 +3737,7 @@ async function saveNewFind(event) {
     }
   } finally {
     setBusy(false);
-    setUploadSavingState(false);
+    renderUploadVoice();
   }
 }
 
@@ -3615,13 +3746,19 @@ async function saveNewFind(event) {
 ========================================== */
 
 function resetUploadForm() {
-  if (pendingUploadItem?.userId && pendingUploadItem.userId === currentUser?.id) return;
+  if (uploadVoiceSession) releaseUploadVoiceSession(uploadVoiceSession);
+  if (pendingUploadItem?.userId && pendingUploadItem.userId === currentUser?.id) {
+    renderUploadVoice();
+    return;
+  }
+  clearUploadVoiceDraft();
   const form = getUploadForm();
 
   if (form) {
     form.reset();
   }
 
+  renderUploadVoice();
   clearPhotoPreview();
   formError("");
   similarSaveApproved = false;

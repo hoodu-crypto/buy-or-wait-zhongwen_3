@@ -2655,3 +2655,20 @@ html body #waitModal.wait-modal.is-chat-detail .wait-modal-section-title {
     background-image: none;
   }
 }
+
+.upload-dialog .upload-voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.upload-dialog .upload-voice button {
+  min-height: 44px;
+  padding: 8px 15px;
+}
+.upload-dialog .upload-voice audio {
+  width: 100%;
+  max-width: 350px;
+}
+.upload-dialog .upload-voice [hidden] { display: none; }

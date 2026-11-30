@@ -38,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261130-upload-form-polish" />
+  <link rel="stylesheet" href="style.css?v=20261130-upload-voice" />
 
   <!-- Load Supabase library first -->
   <script
@@ -47,7 +47,7 @@
   ></script>
 
   <!-- Main website functionality -->
-  <script src="script.js?v=20261130-upload-friend-message" defer></script>
+  <script src="script.js?v=20261130-upload-voice" defer></script>
   <script src="collection.js?v=20261127-remove-heart-icons" defer></script>
 
 <style>
@@ -793,6 +793,13 @@
           data-i18n-placeholder="uploadFriendPlaceholder"
           placeholder="이거 어때? 네 생각이 궁금해."></textarea>
       </label>
+
+      <div class="upload-voice">
+        <button id="uploadVoiceToggle" type="button" class="btn btn-outline">음성 녹음</button>
+        <span id="uploadVoiceStatus" role="status"></span>
+        <audio id="uploadVoicePreview" controls hidden></audio>
+        <button id="uploadVoiceRemove" type="button" class="btn btn-outline" hidden>녹음 삭제</button>
+      </div>
 
       <!-- SAVE BUTTON -->
       <div class="modal-actions">
