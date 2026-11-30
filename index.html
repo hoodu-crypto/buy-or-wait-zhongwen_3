@@ -38,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261130-five-stars" />
+  <link rel="stylesheet" href="style.css?v=20261130-current-guide" />
 
   <!-- Load Supabase library first -->
   <script
@@ -847,49 +847,129 @@
   <dialog id="bowHelpDialog" class="bow-help-dialog" aria-labelledby="bowHelpTitle">
     <div class="bow-help-top">
       <span class="bow-help-kicker">BUY OR WAIT?</span>
-      <button type="button" class="bow-help-close" id="bowHelpClose" aria-label="Close">×</button>
+      <button type="button" class="bow-help-close" id="bowHelpClose" autofocus aria-label="Close">×</button>
     </div>
     <h2 id="bowHelpTitle"></h2>
     <p class="bow-help-intro" id="bowHelpIntro"></p>
     <div class="bow-help-steps" id="bowHelpSteps"></div>
-    <p class="bow-help-note" id="bowHelpNote"></p>
     <button type="button" class="bow-help-done" id="bowHelpDone"></button>
   </dialog>
   <script>
   (() => {
     const dialog = document.getElementById('bowHelpDialog');
     const translations = {
-      ko: {
-        title: '이용 방법', intro: '귀여운 물건을 발견했다면, 바로 사기 전에 잠깐 기록해 봐요.',
-        steps: [
-          ['마음에 담기', '사진을 올리고, 카테고리와 가격, 마음에 든 이유를 기록해요.'],
-          ['비슷한 물건 확인하기', '같은 카테고리의 물건이 있다면 알림을 확인하고 다시 생각해요.'],
-          ['잠깐 기다리기', '위시리스트에 담아 두고, 시간이 지난 뒤에도 필요한지 살펴봐요.'],
-          ['구매한 소품들', '구매했다면 구매한 물건으로 옮기고 만족도를 남겨요.'],
-          ['달력과 작은 선물', '사지 않기로 한 날을 기록하고, 조건을 채우면 비밀 선물을 열어요. 열린 선물은 컬렉션에서 다시 볼 수 있어요.']
-        ], note: '천천히 골라도 괜찮아요. 결정은 나중에!', done: '알겠어요'
-      },
-      zh: {
-        title: '使用方法', intro: '看到喜欢的小东西，先记录下来，不用马上购买。',
-        steps: [
-          ['记录心动', '上传照片，选择类别，填写价格和喜欢它的原因。'],
-          ['查看相似提醒', '如果已经收藏过同类物品，先看看提醒，再决定要不要保存。'],
-          ['再等等', '把喜欢的东西放进愿望清单，过一段时间再考虑是否需要。'],
-          ['已购买', '买下之后，可以把它移到已购买，并记录购买满意度。'],
-          ['日历与小礼物', '记录没有购买的日子，达到解锁条件后打开秘密礼物。解锁的礼物会留在收藏页面，随时可以重新查看。']
-        ], note: '喜欢可以是现在，决定可以晚一点。', done: '我知道啦'
-      },
-      en: {
-        title: 'How it works', intro: 'Found something cute? Save it first. You don’t have to buy it right away.',
-        steps: [
-          ['Save what you love', 'Upload a photo, choose a category, and add its price and what you like about it.'],
-          ['Check for similar items', 'If you have items in the same category, review the reminder before saving.'],
-          ['Wait a little', 'Keep it on your wishlist and decide later whether you really need it.'],
-          ['Bought items', 'If you buy it, move it to Bought and record how satisfied you are.'],
-          ['Calendar & little gifts', 'Track days you choose not to buy. Unlock a secret gift when you meet the requirements, then revisit it in your collection.']
-        ], note: 'Love it now. Decide later.', done: 'Got it!'
-      }
-    };
+  "ko": {
+    "title": "이용 방법",
+    "intro": "마음에 담고, 친구와 이야기하고, 내게 필요한지 천천히 결정해요.",
+    "steps": [
+      [
+        "마음에 담기",
+        "매장이나 온라인에서 귀여운 물건을 발견하면 사진을 찍거나 올려요. 카테고리, 가격, 마음에 든 점을 적고, 친구에게 묻고 싶다면 글이나 음성을 남긴 뒤 저장해요. 새 물건을 담으면 친구에게 알림이 가요. 친구는 알림을 열어 물건을 확인하고 답장할 수 있어요."
+      ],
+      [
+        "함께 고민하기",
+        "저장한 물건마다 정말 필요한지, 살 만한지 친구와 이야기해요. 서로 글이나 마이크로 녹음한 음성으로 의견을 주고받아요. 「안 살래요」를 누르면 달력에 기록되고, 「이미 샀어요」를 누르면 별 1~5개로 구매 만족도를 남길 수 있어요."
+      ],
+      [
+        "구매한 소품들",
+        "구매한 물건은 여섯 가지 카테고리로 모여요. 구매한 물건의 개수와 총 구매 금액을 확인하고, 카테고리에 들어가면 물건별로 마음에 든 점, 가격, 별점도 볼 수 있어요."
+      ],
+      [
+        "안 사길 잘했어! · 월별 선물",
+        "달력에는 안 사기로 한 날짜가 표시돼요. 이번 달 안 사기로 한 물건 수, 다음 선물까지 남은 횟수, 이번 달 구매 금액을 볼 수 있어요. 한 달에 15번을 채우면 직접 만든 작은 키링이나 목걸이 같은 선물을 열 수 있어요. 받은 선물은 「월별 선물」에서 다시 확인해요."
+      ],
+      [
+        "월 예산 알림",
+        "월 예산은 30만 원이에요. 이번 달 구매 금액이 27만 원에 도달하면 앱에 들어올 때 예산에 가까워졌다는 알림이 떠요. 30만 원에 도달했거나 넘으면 그 상태를 알려줘요."
+      ],
+      [
+        "친구 메시지",
+        "홈의 「친구 메시지」에는 친구가 보낸 읽지 않은 메시지가 모여요. 목록에서 대화를 골라 사진과 메시지를 확인하고 답장할 수 있어요."
+      ],
+      [
+        "언어와 통화",
+        "한국어, 중국어, 영어로 이용할 수 있어요. 표시되는 가격은 불러온 최신 환율을 기준으로 원화, 위안화, 달러로 환산돼요."
+      ]
+    ],
+    "note": "",
+    "done": "알겠어요",
+    "close": "닫기"
+  },
+  "zh": {
+    "title": "使用方法",
+    "intro": "把心动的小物存下来，和朋友聊聊，再决定自己是不是真的需要。",
+    "steps": [
+      [
+        "记录心动",
+        "在实体店或网上看到可爱的小东西，可以拍照或上传照片，填写类别、价格和喜欢它的原因。保存前还可以写文字或录语音问朋友。保存新物品后，朋友会收到通知，可以打开查看并回复。"
+      ],
+      [
+        "一起考虑",
+        "和朋友逐件讨论收藏的小物，想想自己是否需要、值不值得买。双方都可以用文字或麦克风录制语音来回复。选择「不买了」会记入日历，选择「已经买了」后可以给物品评 1～5 星。"
+      ],
+      [
+        "已购小物件",
+        "买过的物品会归入六大类。可以查看已购数量和总花费，进入某个类别还能看到每件物品的心动理由、价格和满意度星级。"
+      ],
+      [
+        "还好没买！与每月礼物",
+        "日历会标出决定不买的日期，并显示本月放弃购买的数量、距离下一份礼物还差几次、本月总花费。每月累计 15 次就能解锁手作小挂件或小项链之类的礼物。解锁后可在「每月礼物」回看。"
+      ],
+      [
+        "月度预算提醒",
+        "月预算为 30 万韩元。达到 27 万韩元后，进入应用时会收到接近预算的提醒。达到或超过 30 万韩元时，也会显示相应提示。"
+      ],
+      [
+        "朋友留言",
+        "首页的「朋友留言」会汇集朋友发来的未读消息。点开列表并选择一条对话，就能查看物品照片和留言，也可以直接回复。"
+      ],
+      [
+        "语言与货币",
+        "可切换韩语、中文和英语。显示的价格会按获取到的最新汇率换算为韩元、人民币或美元。"
+      ]
+    ],
+    "note": "",
+    "done": "我知道了",
+    "close": "关闭"
+  },
+  "en": {
+    "title": "How it works",
+    "intro": "Save the things you love, talk them over with a friend, and decide what you need.",
+    "steps": [
+      [
+        "Save what you love",
+        "Found something cute in a shop or online? Take or upload a photo, then add the category, price and what you like about it. You can also leave a text or voice message for your friend before saving. Your friend receives a notification and can open the item and reply."
+      ],
+      [
+        "Think together",
+        "Discuss each saved item with your friend and decide whether you need it or whether it is worth buying. Both of you can reply by text or record a voice message. Choose “Not buying” to log it in the calendar, or “Already bought” to rate it from 1 to 5 stars."
+      ],
+      [
+        "Bought items",
+        "Purchases are organized into six categories. See how many items you bought and how much you spent in total. Open a category to see what you liked about each item, its price and your star rating."
+      ],
+      [
+        "Calendar and monthly gifts",
+        "The calendar marks the days you decided not to buy and shows this month’s count, how many more decisions you need for the next gift, and how much you spent. Reach 15 in a month to unlock a handmade gift such as a keychain or a necklace. Find past gifts under Monthly gifts."
+      ],
+      [
+        "Monthly budget reminder",
+        "The monthly budget is ₩300,000. From ₩270,000, the app reminds you when you open it that you are approaching your budget. It also tells you when you reach or exceed ₩300,000."
+      ],
+      [
+        "Friend messages",
+        "Open Friend messages on the home page to find unread messages from your friend. Pick a conversation to see the item photo and messages or to reply."
+      ],
+      [
+        "Language and currency",
+        "Switch between Korean, Chinese and English. Prices are displayed in KRW, CNY or USD using the latest exchange rates the app retrieves."
+      ]
+    ],
+    "note": "",
+    "done": "Got it",
+    "close": "Close"
+  }
+};
     function currentLanguage() {
       const selected = document.querySelector('.language-switch button[aria-pressed="true"]');
       const code = selected?.dataset.lang || document.documentElement.lang || 'ko';
@@ -913,11 +993,12 @@
         const p = document.createElement('p'); p.textContent = description;
         content.append(h, p); section.append(number, content); container.append(section);
       });
-      document.getElementById('bowHelpNote').textContent = t.note;
+      document.getElementById('bowHelpClose').setAttribute('aria-label', t.close);
       document.getElementById('bowHelpDone').textContent = t.done;
       const mobileNav = document.getElementById('mobileNav');
       if (mobileNav) mobileNav.hidden = true;
       if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
     }
     document.querySelectorAll('[data-open-help]').forEach(link => link.addEventListener('click', openHelp));
     document.getElementById('bowHelpClose').addEventListener('click', () => dialog.close());
