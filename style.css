@@ -1807,7 +1807,6 @@ html body #home .hero-buttons .unread-messages-button {
   justify-content: center;
   gap: 7px;
   white-space: nowrap;
-  font-size: 15px !important;
   line-height: 1.2 !important;
   padding: 12px 15px !important;
   min-height: 48px;
@@ -1829,7 +1828,6 @@ html body #home .unread-messages-button strong {
   html body #menuButton { display: none !important; }
   html body #home .hero-buttons { justify-content: flex-start; gap: 8px; }
   html body #home .hero-buttons .unread-messages-button {
-    font-size: 13px !important;
     padding: 10px 9px !important;
     gap: 5px;
     min-height: 44px;
@@ -2624,4 +2622,36 @@ html body #waitModal.wait-modal.is-chat-detail .wait-modal-section-title {
 @media (max-width: 600px) {
   .bow-calendar-summary { grid-template-columns: 1fr 1fr; }
   .bow-summary-tile.spending { grid-column: 1 / -1; }
+}
+
+/* Friend message attached to a new wishlist item. */
+.upload-dialog .field #uploadFriendMessage {
+  display: block;
+  width: 100%;
+  min-height: 5.5em;
+  padding: 12px;
+  border: 1px solid #cdb8a3;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--brown);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+
+/* Keep the category chevron inside the field on Safari and Chrome. */
+.upload-dialog #itemCategory {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 42px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%234a3227' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+}
+
+@media (forced-colors: active) {
+  .upload-dialog #itemCategory {
+    appearance: auto;
+    background-image: none;
+  }
 }

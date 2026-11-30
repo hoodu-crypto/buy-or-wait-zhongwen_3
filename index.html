@@ -38,7 +38,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=20261130-unread-inbox" />
+  <link rel="stylesheet" href="style.css?v=20261130-upload-form-polish" />
 
   <!-- Load Supabase library first -->
   <script
@@ -47,7 +47,7 @@
   ></script>
 
   <!-- Main website functionality -->
-  <script src="script.js?v=20261130-unread-inbox" defer></script>
+  <script src="script.js?v=20261130-upload-friend-message" defer></script>
   <script src="collection.js?v=20261127-remove-heart-icons" defer></script>
 
 <style>
@@ -786,6 +786,13 @@
   hidden
 ></div>
 <!-- END SIMILAR ITEMS COMPARISON -->
+
+      <label class="field">
+        <span data-i18n="uploadFriendMessage">친구에게 남길 메시지 (선택)</span>
+        <textarea id="uploadFriendMessage" rows="3" maxlength="1000"
+          data-i18n-placeholder="uploadFriendPlaceholder"
+          placeholder="이거 어때? 네 생각이 궁금해."></textarea>
+      </label>
 
       <!-- SAVE BUTTON -->
       <div class="modal-actions">

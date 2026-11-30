@@ -30,6 +30,10 @@ let photoPreviewURL = "";
 
 const I18N = {
   ko: {
+    uploadFriendMessage: "친구에게 남길 메시지 (선택)",
+    uploadFriendPlaceholder: "이거 어때? 네 생각이 궁금해.",
+    uploadAndSend: "저장하고 메시지 보내기",
+    uploadMessageRetry: "물건은 저장했어요. 메시지를 다시 보내려면 아래 버튼을 눌러 주세요.",
     announcement: "구매하기 전에 잠깐 생각해 봐요",
     navHome: "홈",
     navHow: "이용 방법",
@@ -120,6 +124,10 @@ const I18N = {
   },
 
   zh: {
+    uploadFriendMessage: "给朋友留言（选填）",
+    uploadFriendPlaceholder: "你觉得这个怎么样？",
+    uploadAndSend: "保存并发送留言",
+    uploadMessageRetry: "物品已保存。请点击保存按钮重试发送留言。",
     announcement: "买下喜欢的东西之前，先想一想",
     navHome: "首页",
     navHow: "使用方法",
@@ -210,6 +218,10 @@ const I18N = {
   },
 
   en: {
+    uploadFriendMessage: "Message for your friend (optional)",
+    uploadFriendPlaceholder: "What do you think of this?",
+    uploadAndSend: "Save and send message",
+    uploadMessageRetry: "The item is saved. Tap the save button to retry sending your message.",
     announcement: "A little pause before a little purchase",
     navHome: "HOME",
     navHow: "HOW IT WORKS",
@@ -907,6 +919,7 @@ async function initializeSupabase() {
       await loadCloudFinds();
 
       cloudReady = true;
+      void bowRefreshShared();
       document.body.classList.remove("bow-auth-pending");
       $("bowLogin").hidden = true;
 
@@ -1165,8 +1178,6 @@ async function insertCloudItem(itemData) {
 
     throw error;
   }
-
-  await loadCloudFinds();
 
   return normalizeItem(data);
 }
@@ -3115,7 +3126,10 @@ function openUpload() {
   }
 
   // Every new opening starts with a blank, unsaved item.
-  resetUploadForm();
+  if (!pendingUploadItem || pendingUploadItem.userId !== currentUser?.id) {
+    pendingUploadItem = null;
+    resetUploadForm();
+  }
 
   if (typeof closeDrawer === "function") {
     closeDrawer();
@@ -3464,7 +3478,7 @@ function setUploadSavingState(isSaving) {
 
   button.textContent = isSaving
     ? t("saving")
-    : t("save");
+    : t($("uploadFriendMessage")?.value.trim() ? "uploadAndSend" : "save");
 
   button.setAttribute(
     "aria-busy",
@@ -3476,6 +3490,13 @@ function setUploadSavingState(isSaving) {
    SAVE NEW FIND
 ========================================== */
 
+let pendingUploadItem = null;
+
+const uploadMessageInput = $("uploadFriendMessage");
+uploadMessageInput?.addEventListener("input", () => {
+  if (!busy) setUploadSavingState(false);
+});
+
 async function saveNewFind(event) {
   event.preventDefault();
 
@@ -3485,58 +3506,53 @@ async function saveNewFind(event) {
 
   let uploadedPhotoPath = "";
   let itemSaved = false;
+  setBusy(true);
 
   try {
-    const values = getUploadFormValues();
-
-    const connected =
-      await ensureCloudConnection();
-
-    if (!connected) {
-      throw new Error(t("connectionError"));
-    }
-
-    setBusy(true);
     setUploadSavingState(true);
     formError("");
 
-    const photoInput = getUploadPhotoInput();
-    const originalFile = photoInput?.files?.[0];
+    const body = $("uploadFriendMessage")?.value.trim() || "";
+    if (body.length > 1000) throw new Error(waitText("messageSendError"));
+    if (!await ensureCloudConnection()) throw new Error(t("connectionError"));
 
-    if (originalFile) {
-      validateUploadImage(originalFile);
-
-      const compressedFile =
-        await shrinkImage(originalFile);
-
-      uploadedPhotoPath =
-        await uploadPhoto(compressedFile);
-    }
-
-    const savedItem = await insertCloudItem({
-      name: values.name,
-      price: values.price,
-      category: values.category,
-      note: values.note,
-      currency: values.currency,
-      photo_path: uploadedPhotoPath,
-      status: "waiting"
-    });
+    let savedItem = pendingUploadItem?.userId === currentUser.id
+      ? pendingUploadItem.item
+      : null;
 
     if (!savedItem) {
-      throw new Error(t("saveError"));
+      const values = getUploadFormValues();
+      const photo = getUploadPhotoInput()?.files?.[0];
+      if (photo) {
+        validateUploadImage(photo);
+        uploadedPhotoPath = await uploadPhoto(await shrinkImage(photo));
+      }
+      savedItem = await insertCloudItem({ ...values, photo_path: uploadedPhotoPath });
+      itemSaved = true;
+      pendingUploadItem = { userId: currentUser.id, item: savedItem };
     }
-void supabaseClient.functions
-  .invoke("send-push", {
-    body: {
-      event: "new_item",
-      itemId: savedItem.id
+
+    let messageId = null;
+    if (body) {
+      const { data, error } = await supabaseClient
+        .from("bow_item_messages")
+        .insert({ item_id: String(savedItem.id), sender_id: currentUser.id, body })
+        .select("id")
+        .single();
+      if (error) throw error;
+      messageId = data.id;
     }
-  })
-  .then(({ error }) => {
-    if (error) console.warn("物品通知发送失败：", error);
-  }).catch(error => console.warn("物品通知发送失败：", error));
-    itemSaved = true;
+
+    pendingUploadItem = null;
+    const push = messageId
+      ? { event: "new_message", itemId: savedItem.id, messageId }
+      : { event: "new_item", itemId: savedItem.id };
+    void supabaseClient.functions.invoke("send-push", { body: push })
+      .then(({ error }) => {
+        if (error) console.warn("Upload notification failed:", error);
+      })
+      .catch(error => console.warn("Upload notification failed:", error));
+    void loadCloudFinds().catch(error => console.warn("Could not refresh saved items:", error));
 
     const form = getUploadForm();
 
@@ -3561,7 +3577,7 @@ void supabaseClient.functions
     );
 
     formError(
-      `${t("saveError")}: ${error.message}`
+      pendingUploadItem ? t("uploadMessageRetry") : `${t("saveError")}: ${error.message}`
     );
 
     if (
@@ -3599,6 +3615,7 @@ void supabaseClient.functions
 ========================================== */
 
 function resetUploadForm() {
+  if (pendingUploadItem?.userId && pendingUploadItem.userId === currentUser?.id) return;
   const form = getUploadForm();
 
   if (form) {
@@ -5675,7 +5692,10 @@ function subscribeToUnreadMessages() {
     }, payload => {
       const row = payload.new;
       if (!row || String(row.sender_id) === uid) return;
-      if (!accessibleDiscussionItemIds().includes(String(row.item_id))) return;
+      if (!accessibleDiscussionItemIds().includes(String(row.item_id))) {
+        void bowRefreshShared();
+        return;
+      }
       void refreshUnreadMessageState();
     })
     .subscribe(status => {
@@ -5715,7 +5735,8 @@ const bowOriginalRefreshSharedForUnread = bowRefreshShared;
 bowRefreshShared = async function (...args) {
   const result = await bowOriginalRefreshSharedForUnread(...args);
   subscribeToUnreadMessages();
-  void refreshUnreadMessageState();
+  await bowUnreadRefreshPromise;
+  await refreshUnreadMessageState();
   return result;
 };
 
@@ -5727,5 +5748,5 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentUser) void refreshUnreadMessageState();
+  if (!document.hidden && currentUser) void bowRefreshShared();
 });
